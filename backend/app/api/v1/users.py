@@ -13,7 +13,8 @@ from app.core.ratelimit import hit
 from app.core.security import verify_password
 from app.models.user import User
 from app.services.audit import audit
-from app.services.push import TOKEN_RE
+from app.data.messages import message
+from app.services.push import TOKEN_RE, push_to_user
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -108,6 +109,14 @@ async def remove_push_token(body: PushTokenIn, user: User = Depends(get_current_
     await db.push_tokens.delete_one({"token": body.token, "user_id": ObjectId(user.id)})
 
 
+@router.post("/me/push-tokens/test")
+async def test_push(user: User = Depends(get_current_user)):
+    """Sends a test push to the user's own devices (push only, nothing stored). devices=0: none registered or push disabled."""
+    await hit(f"push-test:{user.id}", 5, 3600)
+    title, body = message("push_test", user.preferred_language)
+    return {"devices": await push_to_user(ObjectId(user.id), title, body, "/notifications")}
+
+
 @router.post("/me/roles")
 async def add_role(body: RoleIn, user: User = Depends(get_current_user)):
     other = {"professional": "teacher", "teacher": "professional"}.get(body.role)
@@ -179,6 +188,8 @@ async def _erase_personal_data(uid: ObjectId) -> None:
     await db.jobs.update_many({"provider_user_id": uid}, {"$set": {"provider_display_name": anon}})
     for coll in (db.onboarding_drafts, db.favorites, db.notifications, db.password_reset_tokens, db.push_tokens, db.edu_attempts):
         await coll.delete_many({"user_id": uid})
+    from app.api.v1.vision import delete_user_data
+    await delete_user_data(uid)  # VISION photos (private files) and their training copies
 
 
 @router.delete("/me", status_code=204)

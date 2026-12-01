@@ -106,6 +106,11 @@ MESSAGES = {
         "fr": ("Devis expiré", "Votre devis {ref} est arrivé à échéance sans réponse. Vous pouvez relancer le client ou en refaire un."),
         "en": ("Quote expired", "Your quote {ref} expired without an answer. You can follow up or make a new one."),
     },
+    "push_test": {
+        "fr": ("Notifications activées", "Cette notification de test confirme que votre téléphone reçoit bien les alertes GoFix."),
+        "en": ("Notifications are on", "This test notification confirms that your phone receives GoFix alerts."),
+        "ar": ("الإشعارات مفعّلة", "يؤكد هذا الإشعار التجريبي أن هاتفك يستقبل تنبيهات GoFix."),
+    },
     "followup_due": {
         "fr": ("Relance prévue", "C'est le moment de relancer votre client. {note}"),
         "en": ("Follow-up due", "Time to follow up with your client. {note}"),

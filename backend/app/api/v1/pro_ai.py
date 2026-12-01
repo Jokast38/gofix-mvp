@@ -130,7 +130,8 @@ def _lead_view(r: dict, rec: dict, meta: dict | None, stats: dict | None = None)
            "created_at": r["created_at"], "request_status": r["status"], "response": rec["status"], "locked": locked,
            "conversation_id": _j(rec.get("conversation_id")), "status": meta.get("status") or _default_status(rec),
            "priority": meta.get("priority") or "normal", "note": meta.get("note") or "", "updated_at": meta.get("updated_at"),
-           "client_name": None if locked else _short(r.get("client_name")), "message": None if locked else r["message"]}
+           "client_name": None if locked else _short(r.get("client_name")), "message": None if locked else r["message"],
+           "vision_case_id": None if locked else _j(r.get("vision_case_id"))}
     return out | (stats or {})
 
 

@@ -65,6 +65,7 @@ class RequestIn(BaseModel):
     commune: Optional[str] = Field(default=None, max_length=80)
     format: Optional[Literal["home", "online", "center"]] = None
     message: str = Field(min_length=10, max_length=2000)
+    vision_case_id: Optional[str] = Field(default=None, max_length=40)  # VISION: the photo is shown to the recipients
 
 
 class RespondIn(BaseModel):
@@ -110,6 +111,10 @@ async def create_request(body: RequestIn, request: Request, user: User = Depends
     if not acc.can_request:
         raise HTTPException(402, "plan_required")
     coll = _coll(body.kind)
+    vision_oid = None
+    if body.vision_case_id:
+        from app.api.v1.vision import link_request
+        vision_oid = await link_request(body.vision_case_id, ObjectId(user.id))
     max_n = await get_setting("request_max_recipients")
     me = ObjectId(user.id)
     if body.profile_ids:
@@ -145,8 +150,11 @@ async def create_request(body: RequestIn, request: Request, user: User = Depends
            "category_key": body.category_key, "subject_key": body.subject_key, "level_key": body.level_key,
            "wilaya_code": body.wilaya_code, "commune": body.commune, "format": body.format, "message": body.message.strip(),
            "recipients": recipients, "status": "open", "created_at": now, "updated_at": now, "ref": await _next_ref(now),
-           "idempotency_key": idem}
+           "idempotency_key": idem, "vision_case_id": vision_oid}
     rid = (await db.requests.insert_one(doc)).inserted_id
+    if vision_oid:
+        from app.api.v1.vision import mark_quoted
+        await mark_quoted(vision_oid, rid)
     await db.contact_events.insert_many([{"user_id": me, "profile_id": r["profile_id"], "source": "request", "created_at": now}
                                          for r in recipients])
     for r in recipients:
@@ -189,8 +197,8 @@ def _provider_view(r: dict, rec: dict) -> dict:
             "format": r.get("format"), "status": rec["status"], "locked": rec.get("locked", False),
             "request_status": r["status"], "created_at": r["created_at"], "conversation_id": _j(rec.get("conversation_id"))}
     if rec.get("locked"):
-        return base | {"client_name": None, "message": None}
-    return base | {"client_name": _short_name(r.get("client_name")), "message": r["message"]}
+        return base | {"client_name": None, "message": None, "vision_case_id": None}
+    return base | {"client_name": _short_name(r.get("client_name")), "message": r["message"], "vision_case_id": _j(r.get("vision_case_id"))}
 
 
 @router.get("/requests/inbox")

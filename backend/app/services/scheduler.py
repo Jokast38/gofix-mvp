@@ -38,9 +38,11 @@ async def run_once(now: datetime | None = None) -> dict:
                                               {"$set": {"status": "expired", "updated_at": now}})
     from app.api.v1.jobs import auto_complete_due, remind_upcoming
     from app.api.v1.pro_ai import expire_quotes, remind_followups
+    from app.api.v1.vision import purge_expired
     return {"expired": expired, "reminded": reminded, "orders_expired": res.modified_count,
             "jobs_auto_completed": await auto_complete_due(now), "jobs_reminded": await remind_upcoming(now),
-            "quotes_expired": await expire_quotes(now), "followups_reminded": await remind_followups(now)}
+            "quotes_expired": await expire_quotes(now), "followups_reminded": await remind_followups(now),
+            "vision_purged": await purge_expired(now)}
 
 
 async def loop():

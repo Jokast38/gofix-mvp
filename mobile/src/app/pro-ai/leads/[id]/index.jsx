@@ -6,6 +6,7 @@ import { BellRing, CalendarDays, FileText, Lock, MessageSquare, Wand2 } from "lu
 import { errorCode } from "@/api/client";
 import { proAiService } from "@/api/services";
 import { ErrorCard, LEAD_MOVES, QuoteRows, StatusPill, useRun, useServiceLabel } from "@/components/proai";
+import { VisionPhoto } from "@/components/vision";
 import { useI18n } from "@/i18n";
 import { algiersDays, algiersISO, formatDateTime } from "@/lib/format";
 import { alpha, BRAND, useTheme } from "@/theme";
@@ -132,6 +133,7 @@ export default function LeadScreen() {
             <Btn small variant="outline" title={t("proai.leads.subscribe")} onPress={() => router.push("/pricing")} />
           </View>
         ) : <Txt variant="small" auto>{l.message}</Txt>}
+        {!l.locked && l.vision_case_id ? <View style={{ gap: 4, marginTop: 8 }}><Txt variant="tiny" muted>{t("vision.clientPhoto")}</Txt><VisionPhoto caseId={l.vision_case_id} size="full" height={200} /></View> : null}
         <Txt variant="tiny" muted>{formatDateTime(l.created_at)}{l.source === "ai_match" ? " · AI MATCH" : ""}</Txt>
         {!l.locked ? (
           <View style={{ gap: 8, marginTop: 4 }}>

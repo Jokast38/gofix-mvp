@@ -72,6 +72,31 @@ def test_push_tokens_and_delivery(mdb, monkeypatch):
     assert not run(mdb.push_tokens.find_one({"user_id": ObjectId(u["id"])}))
 
 
+def test_push_test_button_reaches_only_own_devices(mdb, monkeypatch):
+    sent = []
+
+    async def fake_send(messages):
+        sent.extend(messages)
+
+    monkeypatch.setattr(push, "_send", fake_send)
+    c, u = register()
+    assert c.post("/users/me/push-tokens/test").json() == {"devices": 0}  # no device registered yet
+    c.patch("/users/me", json={"preferred_language": "ar"})
+    c.post("/users/me/push-tokens", json={"token": TOKEN, "platform": "ios"})
+    other, _ = register()
+    other_token = "ExponentPushToken[otherdeviceotherdevice]"
+    other.post("/users/me/push-tokens", json={"token": other_token, "platform": "android"})
+    assert c.post("/users/me/push-tokens/test").json() == {"devices": 1}
+    run(asyncio.sleep(0.05))
+    assert [m["to"] for m in sent] == [TOKEN] and sent[0]["title"] == "الإشعارات مفعّلة" and sent[0]["data"] == {"link": "/notifications"}
+    assert not run(mdb.notifications.find_one({"user_id": ObjectId(u["id"]), "type": "push_test"}))  # push only, nothing stored
+    for _ in range(4):
+        c.post("/users/me/push-tokens/test")
+    assert c.post("/users/me/push-tokens/test").status_code == 429
+    for cl, tok in ((c, TOKEN), (other, other_token)):
+        cl.post("/users/me/push-tokens/remove", json={"token": tok})
+
+
 def test_wilaya_detection_from_position():
     assert Api().get("/geo/locate", params={"lat": 36.75, "lng": 3.05}).json()["code"] == 16       # Alger
     assert Api().get("/geo/locate", params={"lat": 35.69, "lng": -0.64}).json()["code"] == 31      # Oran

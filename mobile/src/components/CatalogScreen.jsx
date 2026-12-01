@@ -25,7 +25,7 @@ export function CatalogScreen({ kind }) {
   const loc = useLocalized();
   const toast = useToast();
   const { user } = useAuth();
-  const { settings } = useConfig();
+  const { settings, flag } = useConfig();
   const params = useLocalSearchParams();
   const teacher = kind === "teacher";
   const [draft, setDraft] = useState(params.q || "");
@@ -98,7 +98,7 @@ export function CatalogScreen({ kind }) {
           placeholderTextColor={c.muted} style={{ flex: 1, color: c.text, marginHorizontal: 8, minHeight: 46, fontSize: 15 }} testID="catalog-search" />
         {draft ? <IconBtn onPress={() => { setDraft(""); setText(""); }} label={t("common.close")}><X size={18} color={c.muted} /></IconBtn> : null}
         <VoiceMic size={19} testID="search-voice" />
-        <IconBtn onPress={() => toast(t("upcoming.toast.vision"))} label={t("upcoming.vision.title")}><Camera size={19} color={c.muted} /></IconBtn>
+        {!teacher && <IconBtn onPress={() => (flag("vision") ? router.push("/vision") : toast(t("upcoming.toast.vision")))} label={t("vision.entry")} testID="catalog-vision"><Camera size={19} color={c.muted} /></IconBtn>}
       </Row>
       </TourTarget>
       <TourTarget id="catalog-filters">

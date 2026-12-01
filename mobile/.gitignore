@@ -46,3 +46,10 @@ dist-*/
 # Generated native projects (Continuous Native Generation: npx expo prebuild)
 /ios
 /android
+
+# Push credentials (Firebase config, FCM / Google service account keys): never committed, see docs/push-setup.md
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*firebase-adminsdk*.json
+

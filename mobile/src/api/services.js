@@ -81,6 +81,7 @@ export const userService = {
   deletePhoto: () => api.delete("/users/me/photo").then((r) => r.data),
   addPushToken: (token, platform) => post("/users/me/push-tokens", { token, platform }),
   removePushToken: (token) => post("/users/me/push-tokens/remove", { token }),
+  testPush: () => post("/users/me/push-tokens/test"),
 };
 
 export const onboardingService = {
@@ -209,6 +210,16 @@ export const quoteService = {
 };
 
 // GOFIX VOICE: the phone recognises the speech; only the text reaches the API (never the audio).
+export const visionService = {
+  create: (asset, fields) => upload("/vision/cases", asset, fields),
+  analyze: (id) => post(`/vision/cases/${id}/analyze`),
+  get: (id) => get(`/vision/cases/${id}`),
+  answer: (id, body) => post(`/vision/cases/${id}/answers`, body),
+  history: (page = 1) => get("/vision/cases", { page }),
+  remove: async (id) => (await api.delete(`/vision/cases/${id}`)).data,
+  photoUrl: (id, size = "full") => `${BASE}/vision/cases/${id}/photo?size=${size}`,
+};
+
 export const voiceService = {
   analyse: (body) => post("/voice/intents", body),
   confirm: (id, body) => post(`/voice/intents/${id}/confirm`, body),

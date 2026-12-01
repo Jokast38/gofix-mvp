@@ -74,7 +74,7 @@ export default function Home() {
         <TextInput value={q} onChangeText={setQ} onSubmitEditing={go} returnKeyType="search" placeholder={t("match.placeholder")} placeholderTextColor={c.muted}
           style={{ flex: 1, color: c.text, fontSize: 15, marginHorizontal: 8, minHeight: 48 }} testID="home-search" accessibilityLabel={t("home.searchBtn")} />
         <VoiceMic size={20} testID="search-voice" />
-        <IconBtn onPress={() => toast(t("upcoming.toast.vision"))} label={t("upcoming.vision.title")}><Camera size={20} color={c.muted} /></IconBtn>
+        <IconBtn onPress={() => (flag("vision") ? router.push("/vision") : toast(t("upcoming.toast.vision")))} label={t("vision.entry")} testID="search-vision"><Camera size={20} color={c.muted} /></IconBtn>
       </Row>
       </TourTarget>
 
@@ -99,6 +99,15 @@ export default function Home() {
           </View>
         </Card>
       )}
+      {flag("vision") && (
+        <Card glow onPress={() => router.push("/vision")} testID="vision-cta" style={{ marginTop: 12, flexDirection: "row", gap: 12, alignItems: "center" }}>
+          <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: alpha(BRAND.electric, 0.15), alignItems: "center", justifyContent: "center" }}><Camera size={24} color={BRAND.electric} /></View>
+          <View style={{ flex: 1 }}>
+            <Txt weight={800}>{t("vision.entry")}</Txt>
+            <Txt variant="tiny" muted numberOfLines={2}>{t("vision.entryText")}</Txt>
+          </View>
+        </Card>
+      )}
       <EduCta style={{ marginTop: 12 }} />
       <Highlights />
 
@@ -111,7 +120,7 @@ export default function Home() {
       </Card>
 
       <GoFixSeries />
-      <Section title={t("upcoming.title")}><Txt variant="small" muted style={{ marginBottom: 10 }}>{t("upcoming.subtitle")}</Txt><Upcoming /></Section>
+      {!flag("vision") && <Section title={t("upcoming.title")}><Txt variant="small" muted style={{ marginBottom: 10 }}>{t("upcoming.subtitle")}</Txt><Upcoming /></Section>}
     </Screen>
   );
 }

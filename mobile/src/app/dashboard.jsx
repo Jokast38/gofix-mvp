@@ -15,6 +15,7 @@ import { getPosition } from "@/lib/location";
 import { alpha, BRAND, useTheme } from "@/theme";
 import { Btn, Card, Chip, Empty, Field, Input, Loading, Pill, Row, Screen, TopBar, Txt, useToast } from "@/ui";
 import { TourTarget, useScreenTour } from "@/components/tour";
+import { VisionPhoto } from "@/components/vision";
 
 const STATUS_COLOR = { sent: BRAND.violet, seen: BRAND.blue, accepted: BRAND.electric, refused: "#F87171" };
 const DOC_TYPES = { professional: ["id_card", "trade_register"], teacher: ["id_card", "diploma"] };
@@ -79,6 +80,7 @@ function Inboxes() {
       ) : (
         <>
           <Txt variant="small" auto>{r.message}</Txt>
+          {r.vision_case_id ? <View style={{ gap: 4 }}><Txt variant="tiny" muted>{t("vision.clientPhoto")}</Txt><VisionPhoto caseId={r.vision_case_id} size="full" height={180} /></View> : null}
           {["sent", "seen"].includes(r.status) && r.request_status !== "closed" && (
             <>
               <Input value={reply[r.id] || ""} onChangeText={(v) => setReply({ ...reply, [r.id]: v })} maxLength={1000} placeholder={t("dashboard.replyPh")} />

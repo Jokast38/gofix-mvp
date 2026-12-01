@@ -14,13 +14,13 @@ import { BRAND, useTheme } from "@/theme";
 import { LanguageFlags } from "@/ui/Flags";
 import { AccountEditor } from "@/components/AccountEditor";
 import { APP_TOURS, TourTarget, useScreenTour, useTour } from "@/components/tour";
-import { enablePush, openSystemSettings, pushStatus, pushSupported } from "@/lib/push";
+import { enablePush, openSystemSettings, pushStatus, pushSupported, syncPushToken } from "@/lib/push";
 import { SocialLinks } from "@/components/promo";
 import { Avatar, Btn, Card, Chip, confirm, Empty, Field, Input, Row, Screen, Section, Sheet, Txt, useToast } from "@/ui";
 
 /** Push notifications on this phone: status + enable (or open the system settings when blocked). */
 function PushRow() {
-  const { t } = useI18n();
+  const { t, te } = useI18n();
   const { c } = useTheme();
   const toast = useToast();
   const [status, setStatus] = useState(null);
@@ -39,6 +39,13 @@ function PushRow() {
     else if (res.status === "denied") toast(t("notifPush.deniedHelp"), "error");
     return undefined;
   };
+  const test = async () => {
+    try {
+      await syncPushToken(); // registers this phone again if needed (new account, reinstall)
+      const { devices } = await userService.testPush();
+      toast(devices ? t("notifPush.testSent") : t("notifPush.testNone"), devices ? "ok" : "error");
+    } catch (err) { toast(te(errorCode(err)), "error"); }
+  };
   return (
     <Card style={{ marginBottom: 12 }} testID="push-row">
       <Row gap={12}>
@@ -47,7 +54,9 @@ function PushRow() {
           <Txt weight={700}>{t("notifPush.rowTitle")}</Txt>
           <Txt variant="small" color={status === "granted" ? BRAND.electric : c.muted}>{t(`notifPush.status.${status}`)}</Txt>
         </View>
-        {status !== "granted" && <Btn small variant="outline" title={status === "denied" ? t("notifPush.openSettings") : t("notifPush.enable")} onPress={act} testID="push-row-action" />}
+        {status === "granted"
+          ? <Btn small variant="outline" title={t("notifPush.test")} onPress={test} testID="push-row-test" />
+          : <Btn small variant="outline" title={status === "denied" ? t("notifPush.openSettings") : t("notifPush.enable")} onPress={act} testID="push-row-action" />}
       </Row>
       {status === "denied" && <Txt variant="tiny" muted style={{ marginTop: 8 }}>{t("notifPush.deniedHelp")}</Txt>}
     </Card>

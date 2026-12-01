@@ -12,6 +12,7 @@ import { useI18n, useLocalized } from "@/i18n";
 import { getPosition } from "@/lib/location";
 import { matchDraft } from "@/lib/matchDraft";
 import { VoiceSheet } from "@/components/voice";
+import { VisionPhoto } from "@/components/vision";
 import { BRAND } from "@/theme";
 import { Btn, Card, Chip, Input, Loading, Row, Screen, SelectField, TopBar, Txt, useToast } from "@/ui";
 
@@ -204,7 +205,9 @@ function Recap({ d, go, onSent }) {
     setBusy(true);
     try {
       const res = await requestService.create({ kind: "professional", profile_ids: d.selected, category_key: d.category_key,
-        wilaya_code: d.wilaya_code ? Number(d.wilaya_code) : null, commune: d.commune || null, message: d.description.trim() }, idem);
+        wilaya_code: d.wilaya_code ? Number(d.wilaya_code) : null, commune: d.commune || null, message: d.description.trim(),
+        ...(d.vision_case_id ? { vision_case_id: d.vision_case_id } : {}) }, idem);
+      if (d.vision_case_id) { qc.invalidateQueries({ queryKey: ["vision-case", d.vision_case_id] }); qc.invalidateQueries({ queryKey: ["vision-history"] }); }
       qc.invalidateQueries({ queryKey: ["my-requests"] });
       onSent(res);
     } catch (err) {
@@ -219,6 +222,12 @@ function Recap({ d, go, onSent }) {
       <Txt variant="h3">{t("aimatch.recapTitle")}</Txt>
       <Card style={{ gap: 10 }}>
         <View><Txt variant="small" muted>{t("aimatch.recapNeed")}</Txt><Txt weight={600} auto>{d.description}</Txt></View>
+        {d.vision_case_id ? (
+          <View style={{ gap: 6 }} testID="match-vision-photo">
+            <Txt variant="small" muted>{t("vision.photoAttached")}</Txt>
+            <VisionPhoto caseId={d.vision_case_id} height={120} />
+          </View>
+        ) : null}
         <View><Txt variant="small" muted>{t("aimatch.recapPlace")}</Txt><Txt weight={600}>{[d.commune, wilaya && loc(wilaya)].filter(Boolean).join(", ") || "—"}</Txt></View>
         <View><Txt variant="small" muted>{t("aimatch.recapPros")}</Txt>{d.selected.map((id) => <Txt key={id} weight={600}>• {d.names[id]}</Txt>)}</View>
       </Card>

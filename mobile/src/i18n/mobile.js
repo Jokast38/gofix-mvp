@@ -21,6 +21,8 @@ export const mobileFr = {
     openSettings: "Ouvrir les réglages", rowTitle: "Notifications sur ce téléphone",
     status: { granted: "Activées", denied: "Bloquées", undetermined: "Non activées", unsupported: "Indisponibles sur cet appareil" },
     tokenLater: "Autorisation enregistrée. La réception sera active dans l'application installée depuis le store.",
+    test: "Tester", testSent: "Notification de test envoyée : elle arrive dans quelques secondes.",
+    testNone: "Ce téléphone n'est pas encore inscrit pour recevoir les notifications (version de l'application sans notifications ou serveur non configuré).",
   },
 };
 
@@ -46,6 +48,8 @@ export const mobileEn = {
     openSettings: "Open settings", rowTitle: "Notifications on this phone",
     status: { granted: "On", denied: "Blocked", undetermined: "Off", unsupported: "Unavailable on this device" },
     tokenLater: "Permission saved. Delivery will work in the app installed from the store.",
+    test: "Test", testSent: "Test notification sent: it arrives in a few seconds.",
+    testNone: "This phone is not registered for notifications yet (app version without notifications, or server not configured).",
   },
 };
 
@@ -71,5 +75,7 @@ export const mobileAr = {
     openSettings: "فتح الإعدادات", rowTitle: "الإشعارات على هذا الهاتف",
     status: { granted: "مفعّلة", denied: "محظورة", undetermined: "غير مفعّلة", unsupported: "غير متاحة على هذا الجهاز" },
     tokenLater: "تم حفظ الإذن. سيعمل الاستقبال في التطبيق المثبّت من المتجر.",
+    test: "تجربة", testSent: "أُرسل إشعار تجريبي: سيصل خلال ثوانٍ.",
+    testNone: "هذا الهاتف غير مسجّل بعد لاستقبال الإشعارات (نسخة من التطبيق دون إشعارات أو خادم غير مهيّأ).",
   },
 };

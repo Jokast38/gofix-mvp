@@ -70,6 +70,12 @@ async def init_indexes():
     await db.reviews.create_index([("profile_id", ASCENDING), ("created_at", DESCENDING)])
     await db.voice_intents.create_index("expires_at", expireAfterSeconds=0)  # VOICE quality records: 90 days
     await db.voice_intents.create_index("created_at")
+    await db.vision_cases.create_index([("user_id", ASCENDING), ("created_at", DESCENDING)])
+    await db.vision_cases.create_index("expires_at")  # purged by the scheduler (files must be deleted too: no TTL index)
+    await db.vision_events.create_index([("event", ASCENDING), ("created_at", DESCENDING)])
+    await db.vision_events.create_index("user_id")
+    await db.vision_dataset.create_index("case_id")
+    await db.vision_dataset.create_index("category_key")
     # PRO AI
     await db.quotes.create_index([("provider_user_id", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)])
     await db.quotes.create_index([("provider_user_id", ASCENDING), ("request_id", ASCENDING)])

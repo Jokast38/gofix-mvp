@@ -37,10 +37,14 @@ export async function pushStatus() {
 export const wasAsked = async () => Boolean(await secure.get(ASKED_KEY));
 export const markAsked = () => secure.set(ASKED_KEY, "1");
 
+/** Android 13+: the channel must exist before the permission request, or the system prompt does not appear. */
+async function ensureChannel() {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync("default", { name: "GoFix", importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 200, 120, 200] });
+}
+
 async function registerToken() {
-  if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", { name: "GoFix", importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 200, 120, 200] });
-  }
+  await ensureChannel();
   const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
   const { data: token } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
   await userService.addPushToken(token, Platform.OS);
@@ -52,6 +56,7 @@ async function registerToken() {
 export async function enablePush() {
   if (!pushSupported()) return { status: "unsupported" };
   await markAsked();
+  await ensureChannel();
   let { status, canAskAgain } = await Notifications.getPermissionsAsync();
   if (status !== "granted" && canAskAgain) ({ status } = await Notifications.requestPermissionsAsync());
   if (status !== "granted") return { status, canAskAgain };

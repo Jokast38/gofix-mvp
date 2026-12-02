@@ -18,6 +18,7 @@ import { JobsList } from "./Jobs";
 import { TrustBadge, TrustSubscores } from "@/components/trust/Trust";
 import { PassportCta } from "@/pages/Passport";
 import { ProAiCta } from "@/pages/ProAi";
+import { VisionPhoto } from "@/pages/Vision";
 
 function AccessBanner({ access }) {
   const { t } = useI18n();
@@ -107,6 +108,7 @@ function InboxTab() {
           ) : (
             <>
               <p className="mt-2 text-sm whitespace-pre-line">{r.message}</p>
+              {r.vision_case_id && <div className="mt-2 space-y-1"><p className="text-xs text-muted-foreground">{t("vision.clientPhoto")}</p><VisionPhoto caseId={r.vision_case_id} size="full" className="h-48 w-full" /></div>}
               {["sent", "seen"].includes(r.status) && r.request_status !== "closed" && (
                 <div className="mt-3 space-y-2">
                   <input value={reply[r.id] || ""} onChange={(e) => setReply({ ...reply, [r.id]: e.target.value })} maxLength={1000} placeholder={t("dashboard.replyPh")} className={`${ui.input} min-h-[44px]`} data-testid={`inbox-reply-${r.id}`} />

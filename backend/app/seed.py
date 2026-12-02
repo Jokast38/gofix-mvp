@@ -121,6 +121,8 @@ async def seed_people():
                                            "created_at": now, "updated_at": now})
     await ensure_user("moderateur@gofix.dz", "Modérateur GOFIX", _phone(3), ["client"], "client", admin_role="moderator")
     await ensure_user("support@gofix.dz", "Support GOFIX", _phone(4), ["client"], "client", admin_role="support")
+    # Reviews VISION photos when the analysis is not conclusive (expert queue in the back-office)
+    await ensure_user("expert.vision@gofix.dz", "Expert VISION GOFIX", _phone(9), ["client"], "client", admin_role="vision_expert")
     # Fresh accounts without any profile: to test the onboarding tunnel from scratch
     await ensure_user("nouveau.pro@gofix.dz", "Nassim Nouveau", _phone(5), ["client"], "client")
     await ensure_user("nouveau.prof@gofix.dz", "Meriem Nouvelle", _phone(6), ["client"], "client")

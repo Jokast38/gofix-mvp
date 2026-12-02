@@ -1,0 +1,28 @@
+# What EAS Build uploads for the mobile app (replaces .gitignore for EAS): only mobile/ is needed.
+# Never upload secrets (.env files), the server, the website, the training data or the backups.
+.env
+.env.*
+*.env
+**/google-services.json
+**/*.keystore
+**/*.jks
+
+/backend/
+/frontend/
+/ml/
+/vision/
+/deploy/
+/docs/
+/backups/
+/scripts/
+/render.yaml
+/docker-compose.yml
+
+**/node_modules/
+**/__pycache__/
+mobile/.expo/
+mobile/dist-web/
+mobile/.claude/
+.claude/
+.vscode/
+.idea/

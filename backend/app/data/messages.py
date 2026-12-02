@@ -106,6 +106,21 @@ MESSAGES = {
         "fr": ("Devis expiré", "Votre devis {ref} est arrivé à échéance sans réponse. Vous pouvez relancer le client ou en refaire un."),
         "en": ("Quote expired", "Your quote {ref} expired without an answer. You can follow up or make a new one."),
     },
+    "vision_expert_new": {
+        "fr": ("Nouvelle photo VISION à évaluer", "Un client demande l'avis d'un expert sur sa photo. Ouvrez la file VISION du back-office."),
+        "en": ("New VISION photo to review", "A client asks for an expert opinion on their photo. Open the VISION queue in the back-office."),
+        "ar": ("صورة VISION جديدة للتقييم", "يطلب زبون رأي خبير حول صورته. افتح قائمة VISION في لوحة الإدارة."),
+    },
+    "vision_expert_answered": {
+        "fr": ("L'expert GoFix a répondu", "Votre photo a été examinée : ouvrez VISION pour voir l'avis et trouver un professionnel."),
+        "en": ("The GoFix expert has answered", "Your photo has been reviewed: open VISION to read the opinion and find a professional."),
+        "ar": ("أجاب خبير GoFix", "تمت مراجعة صورتك: افتح VISION لقراءة الرأي وإيجاد مهني."),
+    },
+    "vision_model_candidate": {
+        "fr": ("Nouveau modèle VISION à valider", "Le modèle {version} a été entraîné. Comparez ses résultats dans l'onglet VISION avant de l'activer."),
+        "en": ("New VISION model to approve", "Model {version} has been trained. Compare its results in the VISION tab before activating it."),
+        "ar": ("نموذج VISION جديد للمصادقة", "تم تدريب النموذج {version}. قارن نتائجه في تبويب VISION قبل تفعيله."),
+    },
     "push_test": {
         "fr": ("Notifications activées", "Cette notification de test confirme que votre téléphone reçoit bien les alertes GoFix."),
         "en": ("Notifications are on", "This test notification confirms that your phone receives GoFix alerts."),

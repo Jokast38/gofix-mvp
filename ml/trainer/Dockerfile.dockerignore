@@ -1,0 +1,10 @@
+# Build context is the repository root: only the training code (never node_modules, datasets, .env).
+*
+!ml/trainer/requirements.txt
+!ml/trainer/pipeline.py
+!ml/trainer/app.py
+!ml/vision/train.py
+!ml/vision/predict.py
+!ml/vision/textmodel.py
+!ml/vision/taxonomy.py
+!backend/app/data/vision_problems.py

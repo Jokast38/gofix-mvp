@@ -1,7 +1,8 @@
 import { Camera } from "lucide-react";
+import { useConfig } from "@/hooks/usePublic";
 import { useI18n } from "@/i18n";
 
-// Innovations planned in the roadmap (feature flags off, no behaviour yet): shown as "coming soon" only.
+// Innovations whose feature flag is still off: shown as "coming soon" (the card disappears once the flag is on).
 export const UPCOMING = [
   { key: "vision", icon: Camera, color: "var(--brand-pink)" },
 ];
@@ -25,18 +26,27 @@ function UpcomingCard({ item }) {
   );
 }
 
+function useUpcoming() {
+  const { flag } = useConfig();
+  return UPCOMING.filter((u) => !flag(u.key));
+}
+
 export function UpcomingSection() {
   const { t } = useI18n();
+  const items = useUpcoming();
+  if (!items.length) return null;
   return (
     <section className="mt-10" aria-labelledby="upcoming-title" data-testid="upcoming-section">
       <p className="gf-eyebrow">{t("upcoming.eyebrow")}</p>
       <h2 id="upcoming-title" className="mt-1 text-xl sm:text-2xl font-extrabold">{t("upcoming.title")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("upcoming.subtitle")}</p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{UPCOMING.map((u) => <UpcomingCard key={u.key} item={u} />)}</ul>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map((u) => <UpcomingCard key={u.key} item={u} />)}</ul>
     </section>
   );
 }
 
 export function UpcomingTeaser({ keys }) {
-  return <ul className="grid gap-3 sm:grid-cols-2" data-testid="upcoming-teaser">{UPCOMING.filter((u) => keys.includes(u.key)).map((u) => <UpcomingCard key={u.key} item={u} />)}</ul>;
+  const items = useUpcoming().filter((u) => keys.includes(u.key));
+  if (!items.length) return null;
+  return <ul className="grid gap-3 sm:grid-cols-2" data-testid="upcoming-teaser">{items.map((u) => <UpcomingCard key={u.key} item={u} />)}</ul>;
 }

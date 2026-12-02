@@ -13,6 +13,7 @@ from app.core.deps import client_ip, get_current_user
 from app.core.ratelimit import hit
 from app.models.user import User
 from app.services import geo
+from app.services import antivirus
 from app.services.audit import audit
 from app.services.free_access import provider_access
 from app.services.images import store_image
@@ -74,6 +75,7 @@ async def read_document(file: UploadFile, doc_type: str, user_id: str) -> dict:
         raise HTTPException(413, "file_too_large")
     if not _content_matches(data, ext):  # the declared Content-Type is client-controlled: check the actual bytes
         raise HTTPException(415, "unsupported_media_type")
+    await antivirus.scan(data, "document")
     key = get_storage().save(data, ext, private=True, folder=f"documents/{user_id}")
     return {"type": doc_type, "key": key, "name": (file.filename or "")[:120], "status": "submitted", "uploaded_at": _now()}
 

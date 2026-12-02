@@ -1,0 +1,7 @@
+# Training (Colab already has torch / torchvision; on a PC: pip install -r requirements-train.txt)
+-r requirements.txt
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+onnx>=1.16
+onnxruntime>=1.18

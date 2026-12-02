@@ -1,0 +1,336 @@
+{
+ "name": "GoFix VISION – entraînement continu",
+ "nodes": [
+  {
+   "id": "49fa3c7d-3d70-462c-985c-dc649e4572eb",
+   "name": "Chaque dimanche à 2 h",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "weeks",
+       "weeksInterval": 1,
+       "triggerAtDay": [
+        0
+       ],
+       "triggerAtHour": 2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "22abbc6b-e582-4694-864b-4ab44b9adceb",
+   "name": "Lancer maintenant",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "cd18b038-48aa-4990-b054-e6c2994416f9",
+   "name": "Récupérer les photos des experts",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    100
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://trainer:8000/sync",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Trainer-Key",
+       "value": "={{ $env.TRAINER_KEY }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ min_new: Number($env.VISION_MIN_NEW || 50), force: $execution.mode === 'manual' }) }}",
+    "options": {
+     "timeout": 3600000
+    }
+   }
+  },
+  {
+   "id": "07e7e018-9a89-46a5-ab54-a6c15ce0c5a3",
+   "name": "Assez de nouvelles photos ?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    480,
+    100
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "7530ec67-e801-4664-a638-30d01a267f8c",
+       "leftValue": "={{ $json.should_train }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c496e445-0b26-4bc8-ae3c-070a3f1102ae",
+   "name": "Entraîner les modèles en parallèle",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    720,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "http://trainer:8000/runs",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "X-Trainer-Key",
+       "value": "={{ $env.TRAINER_KEY }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ variants: ['mobilenet_v3_large', 'efficientnet_b0'], epochs: Number($env.VISION_EPOCHS || 15), callback_url: $execution.resumeUrl }) }}",
+    "options": {
+     "timeout": 60000
+    }
+   }
+  },
+  {
+   "id": "a19b959a-8109-40a0-a192-a3332321246c",
+   "name": "Attendre la fin de l'entraînement",
+   "type": "n8n-nodes-base.wait",
+   "typeVersion": 1.1,
+   "position": [
+    960,
+    0
+   ],
+   "webhookId": "1c4cf088-f980-40e2-b79d-34039fa37426",
+   "parameters": {
+    "resume": "webhook",
+    "httpMethod": "POST",
+    "limitWaitTime": true,
+    "limitType": "afterTimeInterval",
+    "resumeAmount": 24,
+    "resumeUnit": "hours",
+    "options": {}
+   }
+  },
+  {
+   "id": "16fbab33-7d96-4119-a112-de71594fa9c3",
+   "name": "Modèle meilleur proposé ?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    1200,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "a21beb5b-50ce-48c9-8ce7-e8c30ba3c24c",
+       "leftValue": "={{ $json.body ? ($json.body.state === 'done' && $json.body.report.uploaded) : false }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "53c32ae7-71e0-42dc-a439-3987d5e75e49",
+   "name": "Candidat envoyé : un admin le compare et l'active",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    -100
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "25d80d71-d0f6-4e5d-8551-9d7001b14105",
+   "name": "Pas meilleur ou échec : voir le rapport du trainer",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    1440,
+    100
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "23d0414c-51bd-4320-b6c4-d534e62ed92b",
+   "name": "Rien à faire cette semaine",
+   "type": "n8n-nodes-base.noOp",
+   "typeVersion": 1,
+   "position": [
+    720,
+    220
+   ],
+   "parameters": {}
+  },
+  {
+   "id": "17514ca0-656e-44a8-a28f-72d7b9ccc630",
+   "name": "Note ## GoFix VIS",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -380
+   ],
+   "parameters": {
+    "content": "## GoFix VISION – entraînement continu\nChaque semaine : récupère les photos étiquetées par les experts GoFix (seulement celles que les clients ont accepté de partager), entraîne 2 modèles image + le modèle texte **en parallèle**, les compare sur les photos GoFix de contrôle et envoie le meilleur **comme candidat**.\n\nRien ne passe en production sans un admin : onglet VISION du back-office.\n\nRéglages : `VISION_MIN_NEW`, `VISION_EPOCHS`, `MAX_PARALLEL` dans `ml/training.env`.",
+    "width": 560,
+    "height": 300
+   }
+  }
+ ],
+ "connections": {
+  "Chaque dimanche à 2 h": {
+   "main": [
+    [
+     {
+      "node": "Récupérer les photos des experts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Lancer maintenant": {
+   "main": [
+    [
+     {
+      "node": "Récupérer les photos des experts",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Récupérer les photos des experts": {
+   "main": [
+    [
+     {
+      "node": "Assez de nouvelles photos ?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Assez de nouvelles photos ?": {
+   "main": [
+    [
+     {
+      "node": "Entraîner les modèles en parallèle",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Rien à faire cette semaine",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Entraîner les modèles en parallèle": {
+   "main": [
+    [
+     {
+      "node": "Attendre la fin de l'entraînement",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Attendre la fin de l'entraînement": {
+   "main": [
+    [
+     {
+      "node": "Modèle meilleur proposé ?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Modèle meilleur proposé ?": {
+   "main": [
+    [
+     {
+      "node": "Candidat envoyé : un admin le compare et l'active",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Pas meilleur ou échec : voir le rapport du trainer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Africa/Algiers"
+ },
+ "pinData": {},
+ "meta": {
+  "templateCredsSetupCompleted": true
+ },
+ "id": "gofixVisionTrain1",
+ "tags": []
+}

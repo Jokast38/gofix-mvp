@@ -21,6 +21,9 @@ const ChooseKind = lazy(() => import("@/pages/onboarding/Onboarding").then((m) =
 const Search = lazy(() => import("@/pages/Search"));
 const Academy = lazy(() => import("@/pages/Academy"));
 const Match = lazy(() => import("@/pages/Match"));
+const VisionHome = lazy(() => import("@/pages/Vision"));
+const VisionNew = lazy(() => import("@/pages/Vision").then((m) => ({ default: m.VisionNew })));
+const VisionCase = lazy(() => import("@/pages/Vision").then((m) => ({ default: m.VisionCase })));
 const MyPassport = lazy(() => import("@/pages/Passport"));
 const PublicPassport = lazy(() => import("@/pages/Passport").then((m) => ({ default: m.PublicPassport })));
 const ProAi = lazy(() => import("@/pages/ProAi"));
@@ -62,6 +65,9 @@ export default function App() {
             <Route path="/app" element={<AppLanding />} />
             <Route path="/search" element={<Search />} />
             <Route path="/match" element={<Match />} />
+            <Route path="/vision" element={<VisionHome />} />
+            <Route path="/vision/new" element={<ProtectedRoute><VisionNew /></ProtectedRoute>} />
+            <Route path="/vision/:id" element={<ProtectedRoute><VisionCase /></ProtectedRoute>} />
             <Route path="/p/:token" element={<PublicPassport />} />
             <Route path="/account/passport" element={<ProtectedRoute><MyPassport /></ProtectedRoute>} />
             <Route path="/pro-ai" element={<ProtectedRoute><ProAi /></ProtectedRoute>} />

@@ -86,7 +86,7 @@ async def matching_stats(days: int = 30) -> dict:
 
 
 @router.get("/dashboard")
-async def dashboard(_: User = Depends(require_admin())):
+async def dashboard(_: User = Depends(require_admin("moderator", "support"))):
     now = _now()
     since30 = now - timedelta(days=30)
     req_status = await db.requests.aggregate([{"$unwind": "$recipients"}, {"$group": {"_id": "$recipients.status", "n": {"$sum": 1}}}]).to_list(10)
@@ -212,7 +212,7 @@ class MatrixIn(BaseModel):
 
 
 @router.get("/plans")
-async def plans(_: User = Depends(require_admin())):
+async def plans(_: User = Depends(require_admin("moderator", "support"))):
     return {"plans": await plans_with_prices(include_inactive=True),
             "matrix": await db.unlock_matrix.find({}, {"_id": 0}).to_list(20), "fields": list(FIELD_MAP)}
 
@@ -429,12 +429,12 @@ async def decide_document(kind: Literal["professional", "teacher"], pid: str, id
 
 
 @router.get("/matching/stats")
-async def match_stats(days: int = 30, _: User = Depends(require_admin())):
+async def match_stats(days: int = 30, _: User = Depends(require_admin("moderator", "support"))):
     return await matching_stats(max(1, min(days, 365)))
 
 
 @router.get("/match-results")
-async def match_results(limit: int = 20, _: User = Depends(require_admin())):
+async def match_results(limit: int = 20, _: User = Depends(require_admin("moderator", "support"))):
     """Explainability: latest AI MATCH decisions with formula version, context, scores and reasons (ids only, no personal data)."""
     docs = await db.match_results.find({}, {"intent.text": 0}).sort("created_at", -1).to_list(max(1, min(limit, 100)))
     names = {}

@@ -39,6 +39,10 @@ def production_problems() -> tuple[list[str], list[str]]:
         warnings.append("SMS_PROVIDER=console: OTP codes are only written to the logs")
     if settings.email_provider == "console":
         warnings.append("EMAIL_PROVIDER=console: unless SMTP is set in the back-office (Admin > E-mails), e-mails are only written to the logs")
+    if not settings.storage_encryption_key:
+        warnings.append("STORAGE_ENCRYPTION_KEY is empty: ID documents and VISION photos are stored unencrypted")
+    if not settings.clamav_host:
+        warnings.append("CLAMAV_HOST is empty: uploaded documents are not scanned for viruses (docker compose --profile antivirus)")
     if "@" not in settings.mongo_url.split("//", 1)[-1]:
         warnings.append("MONGO_URL has no credentials: enable MongoDB authentication")
     return errors, warnings

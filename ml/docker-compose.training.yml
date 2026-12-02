@@ -1,0 +1,52 @@
+# Training machine (NOT the production server): n8n orchestrates, the trainer trains.
+#   cd ml && cp training.env.example training.env   (fill it, never commit it)
+#   docker compose -f docker-compose.training.yml --env-file training.env up -d --build
+#   n8n: http://localhost:5678  ->  import n8n/vision-training.json (see README-training.md)
+name: gofix-training
+
+services:
+  n8n:
+    image: n8nio/n8n:3.2.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"  # this machine only
+    environment:
+      GENERIC_TIMEZONE: Africa/Algiers
+      TZ: Africa/Algiers
+      # The trainer calls n8n back on the Docker network when a run ends ($execution.resumeUrl)
+      WEBHOOK_URL: http://n8n:5678/
+      N8N_SECURE_COOKIE: "false"  # plain http on localhost
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY in training.env}
+      TRAINER_KEY: ${TRAINER_KEY:?set TRAINER_KEY in training.env}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"  # the workflow reads TRAINER_KEY / VISION_* from here
+      VISION_MIN_NEW: ${VISION_MIN_NEW:-50}
+      VISION_EPOCHS: ${VISION_EPOCHS:-15}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+
+  trainer:
+    build:
+      context: ..
+      dockerfile: ml/trainer/Dockerfile
+    restart: unless-stopped
+    environment:
+      GOFIX_API_URL: ${GOFIX_API_URL:?set GOFIX_API_URL in training.env}
+      GOFIX_ML_TOKEN: ${GOFIX_ML_TOKEN:?set GOFIX_ML_TOKEN in training.env}
+      TRAINER_KEY: ${TRAINER_KEY}
+      MAX_PARALLEL: ${MAX_PARALLEL:-2}
+      CALLBACK_PREFIX: http://n8n:5678/
+      TRAIN_LIMIT: ${TRAIN_LIMIT:-0}  # quick checks only
+      MIN_HOLDOUT: ${MIN_HOLDOUT:-30}  # GoFix control photos needed to compare models on real photos
+    shm_size: "2gb"  # PyTorch data loader workers share memory
+    volumes:
+      - trainer_work:/work
+      - ./vision/data/dataset:/public/dataset:ro  # built by `python vision/prepare.py build`
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # to reach a backend running on this same machine
+
+volumes:
+  n8n_data:
+  trainer_work:

@@ -14,6 +14,7 @@ import { useI18n, useLocalized } from "@/i18n";
 import { dayKey, errorCode, formatDate, formatDateTime, formatMinor, formatTime } from "@/lib/format";
 import { ui } from "@/lib/ui";
 import { marketplaceService, proAiService, quoteService } from "@/services/marketplaceService";
+import { VisionPhoto } from "@/pages/Vision";
 
 const TABS = [
   { key: "home", icon: Sparkles }, { key: "leads", icon: Inbox }, { key: "quotes", icon: FileText }, { key: "followups", icon: BellRing },
@@ -246,6 +247,7 @@ export function LeadPage() {
           <p className="mt-3 flex items-start gap-2 rounded-xl bg-brand-orange/10 p-3 text-sm"><Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>{t("proai.leads.lockedHint")} <Link to="/pricing" className="font-bold underline">{t("proai.leads.subscribe")}</Link></span></p>
         ) : <p className="mt-3 whitespace-pre-line text-sm" dir="auto">{l.message}</p>}
+        {!l.locked && l.vision_case_id && <div className="mt-3 space-y-1"><p className="text-xs text-muted-foreground">{t("vision.clientPhoto")}</p><VisionPhoto caseId={l.vision_case_id} size="full" className="h-52 w-full" /></div>}
         <p className="mt-2 text-[11px] text-muted-foreground">{formatDateTime(l.created_at)}{l.source === "ai_match" ? " · AI MATCH" : ""}</p>
         {!l.locked && (
           <div className="mt-4 flex flex-wrap gap-2">

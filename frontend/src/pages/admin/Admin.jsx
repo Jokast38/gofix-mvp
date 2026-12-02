@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/common/PageSkeleton";
 import { AdminDashboard } from "./AdminDashboard";
@@ -17,13 +18,14 @@ import { AdminCommunication } from "./AdminCommunication";
 import { AdminBanners } from "./AdminBanners";
 import { AdminFaq } from "./AdminFaq";
 import { AdminEdu } from "./AdminEdu";
+import { AdminVision } from "./AdminVision";
 import { useAuth } from "@/hooks/AuthProvider";
 import { useI18n } from "@/i18n";
 import { ui } from "@/lib/ui";
 
 // roles: who sees the tab (null = every admin, [] = super-admin only); edit: who may change things there.
 const TABS = [
-  { key: "dashboard", C: AdminDashboard, roles: null, edit: [] },
+  { key: "dashboard", C: AdminDashboard, roles: ["moderator", "support"], edit: [] },
   { key: "users", C: AdminUsers, roles: ["moderator", "support"], edit: [] },
   { key: "validation", C: AdminValidation, roles: ["moderator", "support"], edit: ["moderator"] },
   { key: "reports", C: AdminReports, roles: ["moderator"], edit: ["moderator"] },
@@ -31,7 +33,7 @@ const TABS = [
   { key: "trust", C: AdminTrust, roles: ["moderator"], edit: ["moderator"] },
   { key: "tickets", C: AdminTickets, roles: ["moderator", "support"], edit: ["moderator", "support"] },
   { key: "faq", C: AdminFaq, roles: ["support"], edit: ["support"] },
-  { key: "plans", C: AdminPlans, roles: null, edit: [] },
+  { key: "plans", C: AdminPlans, roles: ["moderator", "support"], edit: [] },
   { key: "payments", C: AdminPayments, roles: ["moderator", "support"], edit: [] },
   { key: "gateway", C: AdminPaymentConfig, roles: [], edit: [] },
   { key: "mail", C: AdminEmailConfig, roles: [], edit: [] },
@@ -40,8 +42,9 @@ const TABS = [
   { key: "company", C: AdminCompany, roles: [], edit: [] },
   { key: "edu", C: AdminEdu, roles: ["moderator", "support"], edit: ["moderator"] },
   { key: "taxonomy", C: AdminTaxonomy, roles: ["moderator", "support"], edit: ["moderator"] },
-  { key: "flags", C: AdminFlags, roles: null, edit: [] },
-  { key: "settings", C: AdminSettings, roles: null, edit: [] },
+  { key: "vision", C: AdminVision, roles: ["moderator", "vision_expert"], edit: ["moderator", "vision_expert"] },
+  { key: "flags", C: AdminFlags, roles: ["moderator", "support"], edit: [] },
+  { key: "settings", C: AdminSettings, roles: ["moderator", "support"], edit: [] },
   { key: "audit", C: AdminAudit, roles: [], edit: [] },
 ];
 
@@ -50,7 +53,9 @@ export default function Admin() {
   const { user } = useAuth();
   const role = user.admin_role;
   const tabs = TABS.filter((x) => role === "super_admin" || x.roles === null || x.roles.includes(role));
-  const [tab, setTab] = useState("dashboard");
+  const [params] = useSearchParams();
+  // ?tab=vision: notification links open the right tab
+  const [tab, setTab] = useState(() => (tabs.some((x) => x.key === params.get("tab")) ? params.get("tab") : tabs[0].key));
 
   return (
     <div className={`${ui.container} py-8`} data-testid="admin-page">

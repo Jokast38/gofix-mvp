@@ -213,3 +213,15 @@ export const voiceService = {
   analyse: (body) => post("/voice/intents", body),
   confirm: (id, body) => post(`/voice/intents/${id}/confirm`, body),
 };
+
+// GOFIX VISION: the photo is private (fetched with the user's token as a blob, never a public URL).
+export const visionService = {
+  create: (file, fields) => upload("/vision/cases", file, fields).then((r) => r.data),
+  analyze: (id) => post(`/vision/cases/${id}/analyze`),
+  get: (id) => get(`/vision/cases/${id}`),
+  answer: (id, body) => post(`/vision/cases/${id}/answers`, body),
+  history: () => get("/vision/cases"),
+  remove: (id) => api.delete(`/vision/cases/${id}`),
+  askExpert: (id, note) => post(`/vision/cases/${id}/expert`, { note }),
+  photo: (id, size = "thumb") => api.get(`/vision/cases/${id}/photo`, { params: { size }, responseType: "blob" }).then((r) => r.data),
+};

@@ -29,7 +29,7 @@ class StatusIn(BaseModel):
 
 
 class AdminRoleIn(BaseModel):
-    admin_role: Optional[Literal["super_admin", "moderator", "support"]] = None
+    admin_role: Optional[Literal["super_admin", "moderator", "support", "vision_expert"]] = None
 
 
 class CreateUserIn(BaseModel):
@@ -37,7 +37,7 @@ class CreateUserIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=80)
     email: str = Field(max_length=200)
     phone: Optional[str] = Field(default=None, max_length=20)
-    admin_role: Optional[Literal["super_admin", "moderator", "support"]] = None  # staff only
+    admin_role: Optional[Literal["super_admin", "moderator", "support", "vision_expert"]] = None  # staff only
     account_type: Literal["client", "student", "professional", "teacher"] = "client"  # client only
     preferred_language: Literal["fr", "ar", "en"] = "fr"
     send_invite: bool = True
@@ -59,9 +59,11 @@ INVITE_TEXT = {
            "If the link has expired, use \"Forgot your password?\" on the login page.\n\nThe GoFix team"),
 }
 STAFF_LABEL = {"fr": {"super_admin": " en tant que super-administrateur", "moderator": " en tant que modérateur",
-                      "support": " en tant qu'agent support"},
-               "ar": {"super_admin": " بصفة مشرف عام", "moderator": " بصفة مشرف محتوى", "support": " بصفة عون دعم"},
-               "en": {"super_admin": " as a super-administrator", "moderator": " as a moderator", "support": " as a support agent"}}
+                      "support": " en tant qu'agent support",
+                      "vision_expert": " en tant qu'expert VISION"},
+               "ar": {"super_admin": " بصفة مشرف عام", "moderator": " بصفة مشرف محتوى", "support": " بصفة عون دعم", "vision_expert": " بصفة خبير VISION"},
+               "en": {"super_admin": " as a super-administrator", "moderator": " as a moderator", "support": " as a support agent",
+                      "vision_expert": " as a VISION expert"}}
 
 
 def _temp_password() -> str:
@@ -87,7 +89,7 @@ def _oid(v: str) -> ObjectId:
 
 
 @router.get("/stats")
-async def stats(_: User = Depends(require_admin())):
+async def stats(_: User = Depends(require_admin("moderator", "support"))):
     since = datetime.now(timezone.utc) - timedelta(days=13)
     by_day = await db.users.aggregate([
         {"$match": {"created_at": {"$gte": since}}},
@@ -216,7 +218,7 @@ def _clean_videos(value) -> list:
 
 
 @router.get("/feature-flags")
-async def flags(_: User = Depends(require_admin())):
+async def flags(_: User = Depends(require_admin("moderator", "support"))):
     return await db.feature_flags.find({}, {"_id": 0}).sort("key", 1).to_list(200)
 
 
@@ -230,7 +232,7 @@ async def set_flag(key: str, body: FlagIn, request: Request, admin: User = Depen
 
 
 @router.get("/settings")
-async def get_settings(_: User = Depends(require_admin())):
+async def get_settings(_: User = Depends(require_admin("moderator", "support"))):
     return await db.settings.find({}, {"_id": 0}).sort("key", 1).to_list(200)
 
 

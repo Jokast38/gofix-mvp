@@ -5,7 +5,7 @@ import { Linking, Platform, Pressable, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ImageOff, Phone, ShieldAlert, Sparkles, TriangleAlert } from "lucide-react-native";
+import { CheckCircle2, Clock, ImageOff, Phone, ShieldAlert, Sparkles, TriangleAlert, UserCheck } from "lucide-react-native";
 import { api, errorCode, session } from "@/api/client";
 import { catalogService, visionService } from "@/api/services";
 import { useWilayas } from "@/hooks/auth";
@@ -13,7 +13,7 @@ import { useI18n, useLocalized } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { EMPTY_DRAFT, matchDraft } from "@/lib/matchDraft";
 import { alpha, BRAND, useTheme } from "@/theme";
-import { Btn, Card, Chip, confirm, Pill, Row, SelectField, Txt, useToast } from "@/ui";
+import { Btn, Card, Chip, confirm, Field, Input, Pill, Row, SelectField, Txt, useToast } from "@/ui";
 
 /** Private photo of a case. Native: the token goes in the image request headers. Web: fetched as a blob. */
 export function VisionPhoto({ caseId, size = "thumb", height = 180, style }) {
@@ -56,6 +56,61 @@ export function VisionSafety({ level, message }) {
   );
 }
 
+/** When the analysis is not enough: ask a GoFix expert, wait for the answer, then show it. */
+function VisionExpert({ data, tradeName, onChange }) {
+  const { t, te } = useI18n();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const ex = data.expert;
+  if (ex?.status === "answered") {
+    return (
+      <Card style={{ gap: 8, borderColor: BRAND.electric, borderWidth: 1 }} testID="vision-expert-answer">
+        <Row gap={8}><UserCheck size={18} color={BRAND.electric} /><Txt weight={800}>{t("vision.expertTitle")}</Txt></Row>
+        {ex.category_key ? <Row gap={8} wrap><Txt variant="small" muted>{t("vision.expertTrade")}</Txt><Pill label={tradeName(ex.category_key)} color={BRAND.pink} /></Row> : null}
+        {ex.problems?.length ? (
+          <View style={{ gap: 4 }}>
+            <Txt variant="small" muted>{t("vision.expertProblems")}</Txt>
+            <Row gap={6} wrap>{ex.problems.map((p) => <Pill key={p.key} label={p.label} color={BRAND.electric} />)}</Row>
+          </View>
+        ) : null}
+        {ex.message ? <Txt variant="small" auto testID="vision-expert-message">{ex.message}</Txt> : null}
+      </Card>
+    );
+  }
+  if (ex?.status === "pending") {
+    return (
+      <Card style={{ gap: 6 }} testID="vision-expert-pending">
+        <Row gap={8}><Clock size={18} color={BRAND.orange} /><Txt weight={800}>{t("vision.expertPendingTitle")}</Txt></Row>
+        <Txt variant="small" muted>{t("vision.expertPendingText")}</Txt>
+      </Card>
+    );
+  }
+  if (data.status === "quoted" || (data.conclusive && !data.photo_conflict)) return null;
+  const send = async () => {
+    setBusy(true);
+    try {
+      onChange(await visionService.askExpert(data.id, note.trim()));
+      toast(t("vision.expertSent"));
+    } catch (err) { toast(te(errorCode(err)), "error"); } finally { setBusy(false); }
+  };
+  return (
+    <Card style={{ gap: 10 }} testID="vision-expert-ask">
+      <Row gap={8}><UserCheck size={18} color={BRAND.electric} /><Txt weight={800}>{t("vision.expertAskTitle")}</Txt></Row>
+      <Txt variant="small" muted>{t("vision.expertAskText")}</Txt>
+      {open ? (
+        <>
+          <Field label={t("vision.expertNote")}>
+            <Input multiline value={note} onChangeText={setNote} maxLength={500} testID="vision-expert-note" />
+          </Field>
+          <Btn title={t("vision.expertSend")} loading={busy} onPress={send} testID="vision-expert-send" />
+        </>
+      ) : <Btn variant="outline" title={t("vision.expertAsk")} onPress={() => setOpen(true)} testID="vision-expert-open" />}
+    </Card>
+  );
+}
+
 function Question({ q, value, onChange }) {
   return (
     <View style={{ gap: 6 }} testID={`vision-q-${q.id}`}>
@@ -82,6 +137,13 @@ export function VisionCaseView({ data }) {
   const [answers, setAnswers] = useState(data.answers || {});
   const [wilaya, setWilaya] = useState(data.wilaya_code ? String(data.wilaya_code) : "");
   const [busy, setBusy] = useState(false);
+  // The expert's answer can arrive while the screen is open (push -> refetch): adopt their trade if none was chosen.
+  const expertTrade = data.expert?.status === "answered" ? data.expert.category_key : null;
+  const [seenExpertTrade, setSeenExpertTrade] = useState(expertTrade);
+  if (expertTrade !== seenExpertTrade) {  // adjust state during render (react.dev "you might not need an effect")
+    setSeenExpertTrade(expertTrade);
+    if (expertTrade && (!trade || picking)) { setTrade(expertTrade); setPicking(false); }
+  }
   const questionsFor = data.category_key || data.suggested_category_key;
   const questions = trade && trade === questionsFor ? data.questions : [];
 
@@ -127,10 +189,18 @@ export function VisionCaseView({ data }) {
 
       <Card style={{ gap: 8 }} testID="vision-result">
         <Row gap={8} wrap><Sparkles size={18} color={BRAND.electric} /><Txt weight={800}>{t("vision.resultTitle")}</Txt>
-          {data.conclusive ? <Pill label={t("vision.confidence", { n: Math.round((data.confidence || 0) * 100) })} color={BRAND.electric} /> : null}</Row>
+          {data.conclusive && data.confidence > 0 ? <Pill label={t("vision.confidence", { n: Math.round(data.confidence * 100) })} color={BRAND.electric} /> : null}</Row>
         <Txt variant="small" auto testID="vision-summary">{data.summary}</Txt>
+        {data.problems?.length ? (
+          <Row gap={6} wrap testID="vision-problems">
+            <Txt variant="tiny" muted>{t("vision.photoSuggests")}</Txt>
+            {data.problems.map((p) => <Pill key={p.key} label={p.label} color={BRAND.electric} />)}
+          </Row>
+        ) : null}
         <Txt variant="tiny" muted>{t("vision.indicative")}</Txt>
       </Card>
+
+      <VisionExpert data={data} tradeName={tradeName} onChange={(next) => { refresh(next); setTrade(next.category_key || trade); }} />
 
       {data.status === "quoted" ? (
         <Card style={{ alignItems: "center", gap: 8 }} testID="vision-quoted">

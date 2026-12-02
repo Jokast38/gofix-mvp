@@ -90,6 +90,40 @@ services:
       - frontend
       - backend
 
+  vision:
+    # VISION V2 image model. Opt-in: `docker compose --profile vision up -d vision` and VISION_SERVICE_URL=http://vision:8000
+    # in .env. Check first that it starts on the server's CPU (GET /health lists avx/avx2): if it crashes, the backend
+    # keeps answering with its text engine. Reads the models the admin activated, never writes.
+    profiles: ["vision"]
+    build:
+      context: .
+      dockerfile: vision/Dockerfile
+    restart: unless-stopped
+    environment:
+      MODELS_ROOT: /data/storage/private/vision_models
+    volumes:
+      - storage_data:/data/storage:ro
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+          cpus: "1.0"
+
+  clamav:
+    # Virus scan of uploaded documents and photos. Opt-in: `docker compose --profile antivirus up -d clamav` and
+    # CLAMAV_HOST=clamav in .env. About 1.2 GB of RAM; signatures update themselves (freshclam) and are kept in a volume.
+    # The first start downloads them (a few minutes): until then uploads get 503 "scan_unavailable".
+    profiles: ["antivirus"]
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamav_db:/var/lib/clamav
+    deploy:
+      resources:
+        limits:
+          memory: 1600m
+
 volumes:
   mongo_data:
   storage_data:
+  clamav_db:

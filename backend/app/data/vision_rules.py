@@ -12,6 +12,7 @@ TRADES = ["plumber", "electrician", "air_conditioning", "appliance_repair", "loc
 
 CONFIDENCE_MIN = 0.65  # below: ask for details or a manual choice (cahier §5)
 TEXT_ENGINE_MAX = 0.85  # V1 reads the description only: never claim more
+IMAGE_ENGINE_MAX = 0.90  # photo model (+ description): still never a certainty
 
 # Safety rules, checked on the description AND on the answers, before anything else. Normalised text (lowercase,
 # no accents): see services.intent.norm. "urgent" stops all technical advice and shows the emergency message.
@@ -129,12 +130,17 @@ TEXTS = {
         "safety_urgent": "Situation potentiellement dangereuse. Éloignez-vous si nécessaire et contactez les services compétents "
                          "(Protection civile 14, Sonelgaz / gaz et électricité 3303). N'essayez pas de réparer vous-même.",
         "safety_caution": {"flood": "Prudence : coupez l'eau et l'électricité de la zone si vous pouvez le faire sans risque, et ne touchez pas aux appareils mouillés.",
-                           "gas_appliance": "Appareil au gaz : n'intervenez pas vous-même. Si une odeur de gaz apparaît, fermez le robinet, aérez, n'allumez rien et appelez les secours."},
+                           "gas_appliance": "Appareil au gaz : n'intervenez pas vous-même. Si une odeur de gaz apparaît, fermez le robinet, aérez, n'allumez rien et appelez les secours.",
+                           "electric": "La photo évoque un risque électrique : ne touchez ni les fils ni la prise, coupez le disjoncteur si vous pouvez le faire sans risque.",
+                           "structure": "La photo évoque un dommage du gros œuvre : éloignez-vous de la zone si elle s'aggrave et faites vérifier rapidement."},
         "reason": {"gas": "odeur ou fuite de gaz", "fire": "fumée, feu ou brûlure", "electric": "risque électrique",
                    "structure": "risque structurel", "water_electric": "eau près de l'électricité", "flood": "dégât des eaux", "gas_appliance": "appareil au gaz"},
         "summary_found": "Indices relevés dans votre description : {hints}. Métier probable : {trade} (à confirmer).",
         "summary_weak": "Peu d'indices dans votre description. Choisissez le métier ou précisez votre problème.",
         "summary_none": "Analyse non concluante : choisissez le métier ou précisez votre problème.",
+        "summary_photo": "La photo évoque : {problems}. Métier probable : {trade} (à confirmer).",
+        "summary_photo_text": "La photo évoque : {problems}. Votre description cite : {hints}. Métier probable : {trade} (à confirmer).",
+        "summary_photo_conflict": "La photo évoque : {problems}, mais votre description oriente vers un autre métier. Choisissez le métier qui correspond.",
         "quality_dark": "Photo sombre : reprenez-la avec plus de lumière si possible.",
         "quality_blurry": "Photo floue : tenez le téléphone immobile et rapprochez-vous.",
         "quality_small": "Photo de petite taille : les détails risquent d'être peu visibles.",
@@ -145,12 +151,17 @@ TEXTS = {
         "safety_urgent": "Potentially dangerous situation. Move away if needed and contact the emergency services "
                          "(Civil Protection 14, Sonelgaz gas & electricity 3303). Do not try to repair it yourself.",
         "safety_caution": {"flood": "Be careful: turn off the water and electricity in the area if you can do it safely, and do not touch wet appliances.",
-                           "gas_appliance": "Gas appliance: do not work on it yourself. If you smell gas, close the valve, air the room, switch nothing on and call the emergency services."},
+                           "gas_appliance": "Gas appliance: do not work on it yourself. If you smell gas, close the valve, air the room, switch nothing on and call the emergency services.",
+                           "electric": "The photo suggests an electrical hazard: do not touch the wires or the socket, switch off the breaker if you can do it safely.",
+                           "structure": "The photo suggests damage to the structure: keep away from the area if it gets worse and have it checked quickly."},
         "reason": {"gas": "gas smell or leak", "fire": "smoke, fire or burning", "electric": "electrical hazard",
                    "structure": "structural risk", "water_electric": "water near electricity", "flood": "water damage", "gas_appliance": "gas appliance"},
         "summary_found": "Clues found in your description: {hints}. Likely trade: {trade} (to be confirmed).",
         "summary_weak": "Few clues in your description. Choose the trade or describe the problem in more detail.",
         "summary_none": "Analysis not conclusive: choose the trade or describe the problem in more detail.",
+        "summary_photo": "The photo suggests: {problems}. Likely trade: {trade} (to be confirmed).",
+        "summary_photo_text": "The photo suggests: {problems}. Your description mentions: {hints}. Likely trade: {trade} (to be confirmed).",
+        "summary_photo_conflict": "The photo suggests: {problems}, but your description points to another trade. Choose the trade that fits.",
         "quality_dark": "Dark photo: take it again with more light if possible.",
         "quality_blurry": "Blurry photo: hold the phone still and move closer.",
         "quality_small": "Small photo: details may be hard to see.",
@@ -161,12 +172,17 @@ TEXTS = {
         "safety_urgent": "وضع قد يكون خطيرًا. ابتعد إن لزم الأمر واتصل بالمصالح المختصة "
                          "(الحماية المدنية 14، سونلغاز للغاز والكهرباء 3303). لا تحاول الإصلاح بنفسك.",
         "safety_caution": {"flood": "احذر: اقطع الماء والكهرباء عن المكان إن أمكن دون خطر، ولا تلمس الأجهزة المبللة.",
-                           "gas_appliance": "جهاز يعمل بالغاز: لا تتدخل بنفسك. إذا شممت رائحة غاز، أغلق الصنبور، هوِّ المكان، لا تشعل شيئًا واتصل بالنجدة."},
+                           "gas_appliance": "جهاز يعمل بالغاز: لا تتدخل بنفسك. إذا شممت رائحة غاز، أغلق الصنبور، هوِّ المكان، لا تشعل شيئًا واتصل بالنجدة.",
+                           "electric": "تشير الصورة إلى خطر كهربائي: لا تلمس الأسلاك ولا المقبس، واقطع القاطع الكهربائي إن أمكن دون خطر.",
+                           "structure": "تشير الصورة إلى ضرر في البناء: ابتعد عن المكان إذا تفاقم واطلب فحصه بسرعة."},
         "reason": {"gas": "رائحة أو تسرب غاز", "fire": "دخان أو حريق أو احتراق", "electric": "خطر كهربائي",
                    "structure": "خطر على البناء", "water_electric": "ماء قرب الكهرباء", "flood": "أضرار المياه", "gas_appliance": "جهاز يعمل بالغاز"},
         "summary_found": "مؤشرات في وصفك: {hints}. الحرفة المرجحة: {trade} (يجب التأكيد).",
         "summary_weak": "مؤشرات قليلة في وصفك. اختر الحرفة أو وضّح مشكلتك.",
         "summary_none": "التحليل غير حاسم: اختر الحرفة أو وضّح مشكلتك.",
+        "summary_photo": "تشير الصورة إلى: {problems}. الحرفة المرجحة: {trade} (يجب التأكيد).",
+        "summary_photo_text": "تشير الصورة إلى: {problems}. يذكر وصفك: {hints}. الحرفة المرجحة: {trade} (يجب التأكيد).",
+        "summary_photo_conflict": "تشير الصورة إلى: {problems}، لكن وصفك يوجه نحو حرفة أخرى. اختر الحرفة المناسبة.",
         "quality_dark": "الصورة مظلمة: أعد التقاطها بإضاءة أكبر إن أمكن.",
         "quality_blurry": "الصورة غير واضحة: ثبّت الهاتف واقترب أكثر.",
         "quality_small": "الصورة صغيرة: قد لا تظهر التفاصيل جيدًا.",

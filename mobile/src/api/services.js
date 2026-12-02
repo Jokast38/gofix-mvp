@@ -215,6 +215,7 @@ export const visionService = {
   analyze: (id) => post(`/vision/cases/${id}/analyze`),
   get: (id) => get(`/vision/cases/${id}`),
   answer: (id, body) => post(`/vision/cases/${id}/answers`, body),
+  askExpert: (id, note) => post(`/vision/cases/${id}/expert`, { note: note || null }),
   history: (page = 1) => get("/vision/cases", { page }),
   remove: async (id) => (await api.delete(`/vision/cases/${id}`)).data,
   photoUrl: (id, size = "full") => `${BASE}/vision/cases/${id}/photo?size=${size}`,

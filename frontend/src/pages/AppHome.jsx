@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n";
 import { marketplaceService } from "@/services/marketplaceService";
 import { ui } from "@/lib/ui";
 import { UpcomingSection } from "@/components/home/Upcoming";
+import { VisionCta } from "@/pages/Vision";
 import { BannerSlot } from "@/components/promo/BannerSlot";
 import { GoFixSeries } from "@/components/promo/GoFixSeries";
 import { Highlights } from "@/components/promo/Highlights";
@@ -89,6 +90,7 @@ export default function AppHome() {
       </Link>
       <Highlights className="mt-8" />
       <GoFixSeries className="mt-8" />
+      <VisionCta className="mt-8" />
       <UpcomingSection />
     </div>
   );

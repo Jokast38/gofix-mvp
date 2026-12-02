@@ -8,7 +8,7 @@ import { useI18n } from "@/i18n";
 import { errorCode } from "@/lib/format";
 import { ui } from "@/lib/ui";
 
-const STAFF_ROLES = ["moderator", "support", "super_admin"];
+const STAFF_ROLES = ["moderator", "support", "vision_expert", "super_admin"];
 const ACCOUNT_TYPES = ["client", "student", "professional", "teacher"];
 const EMPTY = { kind: "staff", full_name: "", email: "", phone: "", admin_role: "moderator", account_type: "client", preferred_language: "fr", send_invite: true };
 

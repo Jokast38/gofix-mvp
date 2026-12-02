@@ -27,6 +27,17 @@ class Settings:
         self.payment_provider = e.get("PAYMENT_PROVIDER", "mock")
         self.llm_provider = e.get("LLM_PROVIDER", "none")
         self.redis_url = e.get("REDIS_URL", "").strip()  # shared rate limits when several workers run
+        # VISION V2: internal URL of the image-model container (empty = text engine only) and the secret token of the
+        # training machine (empty = /ml/vision API closed). Never commit the token: .env only.
+        self.vision_service_url = e.get("VISION_SERVICE_URL", "").strip().rstrip("/")
+        self.vision_ml_token = e.get("VISION_ML_TOKEN", "").strip()
+        # Private files (ID documents, diplomas, VISION photos) are encrypted on disk with this key (empty = not
+        # encrypted, development). Losing it makes those files unreadable: keep a copy outside the server.
+        self.storage_encryption_key = e.get("STORAGE_ENCRYPTION_KEY", "").strip()
+        # ClamAV daemon (docker compose --profile antivirus). Empty host = no scan (development). When set, an upload
+        # is refused if the scanner cannot be reached.
+        self.clamav_host = e.get("CLAMAV_HOST", "").strip()
+        self.clamav_port = int(e.get("CLAMAV_PORT", "3310"))
 
 
 settings = Settings()

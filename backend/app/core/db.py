@@ -76,6 +76,10 @@ async def init_indexes():
     await db.vision_events.create_index("user_id")
     await db.vision_dataset.create_index("case_id")
     await db.vision_dataset.create_index("category_key")
+    await db.vision_dataset.create_index("label_source")
+    await db.vision_cases.create_index([("expert.status", ASCENDING), ("expert.requested_at", ASCENDING)], sparse=True)
+    await db.vision_models.create_index("version", unique=True)
+    await db.vision_models.create_index("status")
     # PRO AI
     await db.quotes.create_index([("provider_user_id", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)])
     await db.quotes.create_index([("provider_user_id", ASCENDING), ("request_id", ASCENDING)])

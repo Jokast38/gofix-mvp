@@ -1,0 +1,6 @@
+# Build context is the repository root: send only what the image needs (never node_modules, data, .env).
+*
+!vision/requirements.txt
+!vision/app.py
+!ml/vision/predict.py
+!ml/vision/textmodel.py

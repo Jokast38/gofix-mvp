@@ -1,0 +1,5 @@
+# Downloaded datasets, built training set and model weights: never in git
+data/
+runs/
+*.onnx
+*.pt

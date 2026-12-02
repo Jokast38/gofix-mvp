@@ -11,15 +11,17 @@ import { RequestDialog } from "@/components/requests/RequestDialog";
 import { useAuth } from "@/hooks/AuthProvider";
 import { PageHeader } from "@/components/common/PageSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useWilayas } from "@/hooks/usePublic";
+import { useConfig, useWilayas } from "@/hooks/usePublic";
 import { useI18n, useLocalized } from "@/i18n";
 import { marketplaceService } from "@/services/marketplaceService";
 import { ui } from "@/lib/ui";
 import { MatchCta } from "@/pages/Match";
+import { VisionCta } from "@/pages/Vision";
 import { BannerSlot } from "@/components/promo/BannerSlot";
 
 export function Filters({ params, set, extra }) {
   const { t } = useI18n();
+  const { flag } = useConfig();
   const [draft, setDraft] = useState(params.q || "");
   useEffect(() => setDraft(params.q || ""), [params.q]);
   const loc = useLocalized();
@@ -33,12 +35,15 @@ export function Filters({ params, set, extra }) {
           className={`${ui.input} ps-10 pe-24 min-h-[44px]`} data-testid="catalog-search-input" maxLength={200} />
         <span className="absolute top-1/2 -translate-y-1/2 end-1.5 flex items-center">
           <VoiceMicButton />
-          {[["vision", Camera]].map(([k, Icon]) => (
-            <button key={k} type="button" onClick={() => toast(t(`upcoming.toast.${k}`))} aria-label={t(`upcoming.${k}.title`)} data-testid={`search-${k}-soon`}
+          {flag("vision") ? (
+            <Link to="/vision" aria-label={t("vision.entry")} data-testid="search-vision"
+              className="grid place-items-center h-10 w-10 rounded-full text-muted-foreground hover:bg-secondary"><Camera size={18} strokeWidth={1.6} /></Link>
+          ) : (
+            <button type="button" onClick={() => toast(t("upcoming.toast.vision"))} aria-label={t("upcoming.vision.title")} data-testid="search-vision-soon"
               className="relative grid place-items-center h-10 w-10 rounded-full text-muted-foreground hover:bg-secondary">
-              <Icon size={18} strokeWidth={1.6} /><span className="absolute -top-0.5 end-0 rounded-full bg-brand-orange px-1 text-[8px] font-extrabold text-[#070911]">{t("upcoming.soon")}</span>
+              <Camera size={18} strokeWidth={1.6} /><span className="absolute -top-0.5 end-0 rounded-full bg-brand-orange px-1 text-[8px] font-extrabold text-[#070911]">{t("upcoming.soon")}</span>
             </button>
-          ))}
+          )}
         </span>
       </label>
       <select value={params.wilaya || ""} onChange={(e) => set({ wilaya: e.target.value })} className={`${ui.input} min-h-[44px] appearance-none`} data-testid="catalog-wilaya-select">
@@ -127,6 +132,7 @@ export default function Search() {
     <div className={`${ui.container} py-6 sm:py-10`} data-testid="search-page">
       <PageHeader eyebrow={t("appHome.services")} title={cat ? loc(cat) : t("catalog.prosTitle")} subtitle={data ? t("catalog.results", { n: data.total }) : ""} />
       <MatchCta className="mb-4" />
+      <VisionCta className="mb-4" />
       <Filters params={params} set={set} extra={
         <select value={params.category_key || ""} onChange={(e) => set({ category_key: e.target.value })} className={`${ui.input} min-h-[44px] appearance-none sm:w-48`} data-testid="catalog-category-select">
           <option value="">{t("catalog.allCategories")}</option>

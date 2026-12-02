@@ -13,6 +13,7 @@ import { errorCode } from "@/lib/format";
 import { getPosition } from "@/lib/geo";
 import { ui } from "@/lib/ui";
 import { VoiceDialog } from "@/components/voice/VoiceDialog";
+import { VisionPhoto } from "@/pages/Vision";
 import { marketplaceService, matchService, requestService } from "@/services/marketplaceService";
 
 // Guided AI MATCH flow: trade -> need -> place -> results -> recap -> sent. The draft survives "back", a reload and a
@@ -20,7 +21,7 @@ import { marketplaceService, matchService, requestService } from "@/services/mar
 const STEPS = ["service", "need", "place", "results"];
 const RADII = [5, 10, 20, 50];
 const KEY = "gofix_match_draft";
-const EMPTY = { category_key: "", description: "", when: "week", wilaya_code: "", commune: "", radius_km: 10, gps: null, selected: [], names: {} };
+const EMPTY = { category_key: "", description: "", when: "week", wilaya_code: "", commune: "", radius_km: 10, gps: null, selected: [], names: {}, vision_case_id: null };
 
 function loadDraft() {
   try {
@@ -38,6 +39,13 @@ function useDraft() {
     } catch { /* private mode: the draft simply is not kept */ }
   }, [d]);
   return [d, (patch) => setD((x) => ({ ...x, ...patch })), () => setD(EMPTY)];
+}
+
+/** Starts the flow from another feature (VISION): the draft is ready, the next screen is the results. */
+export function startMatch(patch) {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify({ ...EMPTY, ...patch }));
+  } catch { /* private mode: the match page starts from the first step */ }
 }
 
 /** Entry card (home, search). */
@@ -291,8 +299,10 @@ function Recap({ d, go, onSent }) {
     setBusy(true);
     try {
       const res = await requestService.create({ kind: "professional", profile_ids: d.selected, category_key: d.category_key,
-        wilaya_code: d.wilaya_code ? Number(d.wilaya_code) : null, commune: d.commune || null, message: d.description.trim() }, idem);
+        wilaya_code: d.wilaya_code ? Number(d.wilaya_code) : null, commune: d.commune || null, message: d.description.trim(),
+        ...(d.vision_case_id ? { vision_case_id: d.vision_case_id } : {}) }, idem);
       qc.invalidateQueries({ queryKey: ["my-requests"] });
+      if (d.vision_case_id) { qc.invalidateQueries({ queryKey: ["vision-case", d.vision_case_id] }); qc.invalidateQueries({ queryKey: ["vision-history"] }); }
       onSent(res);
     } catch (err) {
       const code = errorCode(err);
@@ -309,6 +319,10 @@ function Recap({ d, go, onSent }) {
         <div><dt className="text-muted-foreground">{t("aimatch.recapPlace")}</dt><dd className="font-semibold">{[d.commune, wilaya && loc(wilaya)].filter(Boolean).join(", ") || "—"}</dd></div>
         <div><dt className="text-muted-foreground">{t("aimatch.recapPros")}</dt>
           <dd><ul className="mt-1 space-y-1">{pros.map((p) => <li key={p.id} className="font-semibold">{p.display_name}</li>)}</ul></dd></div>
+        {d.vision_case_id && (
+          <div data-testid="match-vision-photo"><dt className="text-muted-foreground">{t("vision.photoAttached")}</dt>
+            <dd className="mt-1"><VisionPhoto caseId={d.vision_case_id} className="h-32 w-full" /></dd></div>
+        )}
       </dl>
       {user ? (
         <label className="mt-4 flex items-start gap-3 text-sm min-h-[44px]">

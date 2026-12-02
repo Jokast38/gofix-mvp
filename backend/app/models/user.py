@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from app.models.base import BaseDocument, PyObjectId
 
 Role = Literal["client", "professional", "teacher", "student"]
-AdminRole = Literal["super_admin", "moderator", "support"]
+AdminRole = Literal["super_admin", "moderator", "support", "vision_expert"]
 
 
 def utcnow():

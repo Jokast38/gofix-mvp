@@ -49,6 +49,12 @@ const lots2 = {
   requests: { reviewHint: "Reviews are given after a completed appointment:" },
   account: { links: { jobs: "My appointments" } },
   dashboard: { tabs: { jobs: "Appts" } },
+  innovations: {
+    title: "The 7 GoFix innovations", subtitle: "GoFix's smart tools, for clients and for professionals. Their results are indicative, and nothing happens without your consent.",
+    open: "Open", forPros: "For professionals", proJoin: "Become a pro", seeProfiles: "See profiles",
+    ai_match: { title: "GOFIX AI MATCH™", text: "Describe what you need: GoFix finds the 3 to 5 best-suited professionals and explains why." },
+    trust: { title: "GOFIX TRUST SCORE™", text: "A trust score on every profile: verified documents, responsiveness, satisfaction and reliability. It cannot be bought." },
+  },
   upcoming: {
     eyebrow: "Coming soon to GoFix", title: "Our upcoming innovations", subtitle: "In the works: they will arrive gradually, always with your consent.", soon: "Soon",
     voice: { title: "GOFIX VOICE™", text: "Describe what you need out loud, in French, Arabic or Darija." },
@@ -100,7 +106,7 @@ const lots2 = {
     smtp_incomplete: "Enter the SMTP server, the sender address and the password if a username is entered.",
     smtp_not_selected: "Select and save SMTP sending first.", invalid_host: "Invalid server name (e.g. smtp.example.dz, without http://).",
   },
-  nav: { menu: "Menu", closeMenu: "Close the menu", explore: "Explore", mySpace: "My space", account: "My account", admin: "Administration" },
+  nav: { innovations: "GoFix innovations", menu: "Menu", closeMenu: "Close the menu", explore: "Explore", mySpace: "My space", account: "My account", admin: "Administration" },
   promo: {
     sponsored: "Sponsored", bannerN: "Banner {n} of {total}", followUs: "Follow GoFix",
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", linkedin: "LinkedIn", x: "X (Twitter)" },
@@ -309,9 +315,9 @@ const lots2 = {
     auth_phone_otp: "Sign-up / login by SMS OTP (phone)", remote_courses: "\"Online lessons\" world on the home page",
     push_notifications: "Push notifications on phones (after the user's consent)", chatbot: "Support bubble (FAQ)",
     chatbot_llm: "Rewording of FAQ answers by LlmAdapter", online_payment: "Online payment (PaymentAdapter)", trust_score: "Display of the Trust Score",
-    ai_match: "AI Match v1 rule-based ranking", vision: "VISION – photo analysis (not built)", edu_ai: "EDU AI – level tests (grades 1AP-3AS, languages, higher education)",
+    ai_match: "AI Match v1 rule-based ranking", vision: "VISION – photo analysis, expert opinion, continuous training", edu_ai: "EDU AI – level tests (grades 1AP-3AS, languages, higher education)",
     voice: "VOICE – dictated request (phone speech recognition), FR/AR, darija in beta", pro_ai: "PRO AI – requests, DZD quotes, follow-ups, calendar, figures, assistant",
-    passport: "PASSPORT – verified identity page with QR (not built)", video_calls: "Built-in video calls (outside the MVP)",
+    passport: "PASSPORT – verified professional page with QR", video_calls: "Built-in video calls (outside the MVP)",
     free_access_days: "Pro free access: duration (days)", free_access_max_requests: "Pro free access: maximum number of requests",
     default_week_start: "Default first day of the week", client_unlock_mode: "[To be confirmed] Separate client subscription or reused pro tiers",
     academy_access_mode: "[To be confirmed] Teacher list access: same blurring rules or free",

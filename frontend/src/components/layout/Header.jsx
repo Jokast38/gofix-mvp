@@ -13,6 +13,7 @@ import { useI18n } from "@/i18n";
 import { useAuth } from "@/hooks/AuthProvider";
 import { useConfig } from "@/hooks/usePublic";
 import { ui } from "@/lib/ui";
+import { useInnovations } from "@/pages/Innovations";
 
 export function useNavItems() {
   const { flag } = useConfig();
@@ -41,6 +42,7 @@ function useIsActive() {
 function MenuDrawer({ items, user, isProvider }) {
   const { t, lang } = useI18n();
   const isActive = useIsActive();
+  const innovations = useInnovations();
   const [open, setOpen] = useState(false);
   const { theme, toggle: toggleTheme } = useTheme();
   const { pathname, search } = useLocation();
@@ -84,6 +86,25 @@ function MenuDrawer({ items, user, isProvider }) {
                 <li><Link to="/contact" className={row(isActive("/contact"))} data-testid="menu-contact"><Mail size={20} strokeWidth={1.6} className="text-brand-electric" aria-hidden="true" />{t("nav.contact")}</Link></li>
               </ul>
             </nav>
+            {innovations.length > 0 && (
+              <nav aria-label={t("nav.innovations")} data-testid="menu-innovations">
+                <p className="mt-4 px-3 pb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Link to="/innovations" className="hover:text-foreground" data-testid="menu-innovations-all">{t("nav.innovations")}</Link>
+                </p>
+                <ul>
+                  {innovations.map(({ key, icon: Icon, color, title, href, proOnly }) => {
+                    const to = proOnly ? `/innovations#${key}` : href;
+                    return (
+                      <li key={key}>
+                        <Link to={to} className={row(key !== "trust" && isActive(to))} data-testid={`menu-innovation-${key}`}>
+                          <Icon size={20} strokeWidth={1.6} style={{ color }} aria-hidden="true" /><span dir="ltr">{title}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            )}
             {user ? (
               <>
                 <p className="mt-4 px-3 pb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("nav.mySpace")}</p>

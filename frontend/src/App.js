@@ -21,6 +21,7 @@ const ChooseKind = lazy(() => import("@/pages/onboarding/Onboarding").then((m) =
 const Search = lazy(() => import("@/pages/Search"));
 const Academy = lazy(() => import("@/pages/Academy"));
 const Match = lazy(() => import("@/pages/Match"));
+const Innovations = lazy(() => import("@/pages/Innovations"));
 const VisionHome = lazy(() => import("@/pages/Vision"));
 const VisionNew = lazy(() => import("@/pages/Vision").then((m) => ({ default: m.VisionNew })));
 const VisionCase = lazy(() => import("@/pages/Vision").then((m) => ({ default: m.VisionCase })));
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="/app" element={<AppLanding />} />
             <Route path="/search" element={<Search />} />
             <Route path="/match" element={<Match />} />
+            <Route path="/innovations" element={<Innovations />} />
             <Route path="/vision" element={<VisionHome />} />
             <Route path="/vision/new" element={<ProtectedRoute><VisionNew /></ProtectedRoute>} />
             <Route path="/vision/:id" element={<ProtectedRoute><VisionCase /></ProtectedRoute>} />

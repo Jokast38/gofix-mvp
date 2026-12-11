@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +20,10 @@ export default function Requests() {
   const { user } = useAuth();
   const params = useLocalSearchParams();
   const [open, setOpen] = useState(false);
-  useEffect(() => { if (params.new === "1" && user) setOpen(true); }, [params.new, user]);
+  // /requests?new=1 opens the form once the user is known (adjust state during render, no effect).
+  const wantNew = params.new === "1" && Boolean(user);
+  const [seenNew, setSeenNew] = useState(false);
+  if (wantNew !== seenNew) { setSeenNew(wantNew); if (wantNew) setOpen(true); }
   const { data, isLoading, refetch, isRefetching } = useQuery({ queryKey: ["my-requests"], queryFn: requestService.mine, enabled: Boolean(user), refetchInterval: 30_000 });
   const cats = useQuery({ queryKey: ["cats-all"], queryFn: () => catalogService.categories(), staleTime: 300_000 });
   const subjects = useQuery({ queryKey: ["subjects"], queryFn: catalogService.subjects, staleTime: 300_000 });

@@ -91,7 +91,8 @@ function ServiceStep({ d, set, go }) {
   const { flag } = useConfig();
   const loc = useLocalized();
   const [q, setQ] = useState("");
-  const [voice, setVoice] = useState(false);
+  // ?voice=1 (menu "GOFIX VOICE") opens the dictation at once.
+  const [voice, setVoice] = useState(() => flag("voice") && new URLSearchParams(window.location.search).get("voice") === "1");
   const { data: cats = [], isLoading } = useQuery({ queryKey: ["cats-all"], queryFn: () => marketplaceService.categories(), staleTime: 300_000 });
   const list = cats.filter((c) => c.key !== "private_tutoring" && (!q.trim() || loc(c).toLowerCase().includes(q.trim().toLowerCase())));
   return (

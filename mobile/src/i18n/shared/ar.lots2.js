@@ -46,6 +46,12 @@ const lots2 = {
   requests: { reviewHint: "تُعطى الآراء بعد موعد منجز:" },
   account: { links: { jobs: "مواعيدي" } },
   dashboard: { tabs: { jobs: "المواعيد" } },
+  innovations: {
+    title: "ابتكارات GoFix السبعة", subtitle: "أدوات GoFix الذكية للزبائن وللمهنيين. نتائجها إرشادية، ولا يتم أي شيء دون موافقتك.",
+    open: "فتح", forPros: "خاص بالمهنيين", proJoin: "انضم كمهني", seeProfiles: "تصفح الملفات",
+    ai_match: { title: "GOFIX AI MATCH™", text: "صف حاجتك: يجد GoFix من 3 إلى 5 مهنيين الأنسب لك ويشرح السبب." },
+    trust: { title: "GOFIX TRUST SCORE™", text: "مؤشر ثقة على كل ملف: وثائق موثّقة، سرعة الرد، رضا الزبائن والموثوقية. لا يمكن شراؤه." },
+  },
   upcoming: {
     eyebrow: "قريبًا على GoFix", title: "ابتكاراتنا القادمة", subtitle: "قيد التحضير: ستصل تدريجيًا وبموافقتك دائمًا.", soon: "قريبًا",
     voice: { title: "GOFIX VOICE™", text: "صف حاجتك بصوتك، بالفرنسية أو العربية أو الدارجة." },
@@ -91,7 +97,7 @@ const lots2 = {
     smtp_not_selected: "اختر الإرسال عبر SMTP واحفظ أولًا.", invalid_host: "اسم خادم غير صالح (مثال smtp.exemple.dz دون http://).",
   },
   admin: { tabs: { vision: "VISION", edu: "EDU AI", disputes: "النزاعات", gateway: "وسيلة الدفع", mail: "البريد الإلكتروني", communication: "التواصل", banners: "اللافتات الإعلانية", company: "الشركة والبيانات القانونية", reports: "البلاغات", trust: "الاعتراضات", tickets: "التذاكر", faq: "أسئلة المساعد", plans: "العروض والمصفوفة", payments: "المدفوعات" } },
-  nav: { menu: "القائمة", closeMenu: "إغلاق القائمة", explore: "استكشف", mySpace: "فضائي", account: "حسابي", admin: "الإدارة" },
+  nav: { innovations: "ابتكارات GoFix", menu: "القائمة", closeMenu: "إغلاق القائمة", explore: "استكشف", mySpace: "فضائي", account: "حسابي", admin: "الإدارة" },
   promo: {
     sponsored: "إعلان", bannerN: "اللافتة {n} من {total}", followUs: "تابعوا GoFix",
     social: { facebook: "فيسبوك", instagram: "إنستغرام", tiktok: "تيك توك", youtube: "يوتيوب", linkedin: "لينكدإن", x: "إكس (تويتر)" },

@@ -235,7 +235,7 @@ export function confirm(title, message, okLabel = "OK", cancelLabel = "Annuler")
 const ToastCtx = createContext(() => {});
 export function ToastProvider({ children }) {
   const [msg, setMsg] = useState(null);
-  const op = useRef(new Animated.Value(0)).current;
+  const [op] = useState(() => new Animated.Value(0));
   const timer = useRef(null);
   const insets = useSafeAreaInsets();
   const show = useCallback((text, kind = "ok") => {

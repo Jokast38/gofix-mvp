@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Camera, LocateFixed, Trash2 } from "lucide-react-native";
 import { errorCode } from "@/api/client";
@@ -9,7 +9,7 @@ import { useI18n, useLocalized } from "@/i18n";
 import { detectWilaya } from "@/lib/location";
 import { formatPhone } from "@/lib/format";
 import { BRAND } from "@/theme";
-import { Avatar, Btn, Field, Input, Row, SelectField, Sheet, Txt, useToast } from "@/ui";
+import { Avatar, Btn, Field, Input, Row, SelectField, Sheet, useToast } from "@/ui";
 
 const fromUser = (u) => ({ full_name: u.full_name || "", email: u.email || "", phone: u.phone ? formatPhone(u.phone).replace(/[⁦⁩]/g, "") : "",
   wilaya_code: u.wilaya_code || "" });
@@ -47,7 +47,9 @@ export function AccountEditor({ visible, onClose }) {
   const { user, setUser } = useAuth();
   const [f, setF] = useState(() => fromUser(user));
   const [busy, setBusy] = useState(null);
-  useEffect(() => { if (visible) setF(fromUser(user)); }, [visible, user]);
+  // Opening the sheet (or a refreshed user) reloads the form (adjust state during render, no effect).
+  const [seen, setSeen] = useState({ visible, user });
+  if (seen.visible !== visible || seen.user !== user) { setSeen({ visible, user }); if (visible) setF(fromUser(user)); }
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
 
   const run = async (name, fn, ok) => {

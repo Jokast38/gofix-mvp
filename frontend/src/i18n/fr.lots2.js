@@ -48,6 +48,12 @@ const lots2 = {
   requests: { reviewHint: "Les avis se donnent après un rendez-vous terminé :" },
   account: { links: { jobs: "Mes rendez-vous" } },
   dashboard: { tabs: { jobs: "RDV" } },
+  innovations: {
+    title: "Les 7 innovations GoFix", subtitle: "Les outils intelligents de GoFix, pour les clients et pour les professionnels. Leurs résultats restent indicatifs, et rien ne se fait sans votre accord.",
+    open: "Ouvrir", forPros: "Réservé aux professionnels", proJoin: "Devenir professionnel", seeProfiles: "Voir les profils",
+    ai_match: { title: "GOFIX AI MATCH™", text: "Décrivez votre besoin : GoFix trouve les 3 à 5 professionnels les plus adaptés et explique pourquoi." },
+    trust: { title: "GOFIX TRUST SCORE™", text: "Un indice de confiance sur chaque profil : pièces vérifiées, réactivité, satisfaction et fiabilité. Il ne peut pas être acheté." },
+  },
   upcoming: {
     eyebrow: "Bientôt sur GoFix", title: "Nos innovations à venir", subtitle: "En préparation : elles arriveront progressivement, toujours avec votre accord.", soon: "Bientôt",
     voice: { title: "GOFIX VOICE™", text: "Décrivez votre besoin à voix haute, en français, en arabe ou en darija." },
@@ -99,7 +105,7 @@ const lots2 = {
     smtp_incomplete: "Renseignez le serveur SMTP, l'adresse d'expédition et le mot de passe si un identifiant est saisi.",
     smtp_not_selected: "Sélectionnez et enregistrez d'abord l'envoi SMTP.", invalid_host: "Nom de serveur invalide (ex. smtp.exemple.dz, sans http://).",
   },
-  nav: { menu: "Menu", closeMenu: "Fermer le menu", explore: "Explorer", mySpace: "Mon espace", account: "Mon compte", admin: "Administration" },
+  nav: { innovations: "Innovations GoFix", menu: "Menu", closeMenu: "Fermer le menu", explore: "Explorer", mySpace: "Mon espace", account: "Mon compte", admin: "Administration" },
   promo: {
     sponsored: "Sponsorisé", bannerN: "Bannière {n} sur {total}", followUs: "Suivez GoFix",
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", linkedin: "LinkedIn", x: "X (Twitter)" },

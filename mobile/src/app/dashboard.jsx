@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Redirect, router } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -47,7 +47,6 @@ function AccessBanner({ access }) {
 }
 
 function Inboxes() {
-  const { c } = useTheme();
   const { t, te } = useI18n();
   const loc = useLocalized();
   const toast = useToast();
@@ -132,10 +131,13 @@ function ProfileEditor({ kind, profile }) {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ["provider-me"] });
   const priceKey = kind === "teacher" ? "price_hint_da_hour" : "price_hint_da";
-  const [d, setD] = useState({});
+  const draftOf = () => ({ bio: profile.bio, experience_years: String(profile.experience_years ?? ""), price: profile[priceKey] != null ? String(profile[priceKey]) : "",
+    zones: profile.zones || [], slots: profile.availability?.slots || [] });
+  const [d, setD] = useState(draftOf);
   const [busy, setBusy] = useState(null);
-  useEffect(() => setD({ bio: profile.bio, experience_years: String(profile.experience_years ?? ""), price: profile[priceKey] != null ? String(profile[priceKey]) : "",
-    zones: profile.zones || [], slots: profile.availability?.slots || [] }), [profile, priceKey]);
+  // A fresh profile from the server resets the form (adjust state during render, no effect).
+  const [seenProfile, setSeenProfile] = useState(profile);
+  if (seenProfile !== profile) { setSeenProfile(profile); setD(draftOf()); }
   const media = async (m) => {
     const asset = await pickImage(m === "photo" ? [1, 1] : [3, 1]);
     if (!asset) return;

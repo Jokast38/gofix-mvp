@@ -137,7 +137,7 @@ function TourOverlay({ tour, index, refs, onNext, onPrev, onClose }) {
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = Dimensions.get("window");
   const step = tour.steps[index];
-  const anim = useRef({ x: new Animated.Value(W / 2), y: new Animated.Value(H / 2), w: new Animated.Value(0), h: new Animated.Value(0), top: new Animated.Value(H / 2) }).current;
+  const [anim] = useState(() => ({ x: new Animated.Value(W / 2), y: new Animated.Value(H / 2), w: new Animated.Value(0), h: new Animated.Value(0), top: new Animated.Value(H / 2) }));
   const [rect, setRect] = useState(null);
   const [cardH, setCardH] = useState(190);
 

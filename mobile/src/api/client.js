@@ -44,6 +44,7 @@ export const session = {
   setLang(l) { currentLang = l; },
 };
 
+// eslint-disable-next-line import/no-named-as-default-member -- axios.create is the documented API
 export const api = axios.create({ baseURL: BASE, timeout: 20000 });
 
 api.interceptors.request.use((cfg) => {

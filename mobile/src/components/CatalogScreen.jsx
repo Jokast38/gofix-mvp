@@ -55,7 +55,9 @@ export function CatalogScreen({ kind }) {
   const cats = useQuery({ queryKey: ["cats-all"], queryFn: () => catalogService.categories(), staleTime: 300_000, enabled: !teacher });
   const subjects = useQuery({ queryKey: ["subjects"], queryFn: catalogService.subjects, staleTime: 300_000, enabled: teacher });
   const levels = useQuery({ queryKey: ["levels"], queryFn: catalogService.levels, staleTime: 300_000, enabled: teacher });
-  useEffect(() => { if (params.q) { setDraft(params.q); setText(params.q); } }, [params.q]);
+  // A new ?q= (e.g. from the home search) replaces the search text (adjust state during render, no effect).
+  const [seenQ, setSeenQ] = useState(params.q);
+  if (seenQ !== params.q) { setSeenQ(params.q); if (params.q) { setDraft(params.q); setText(params.q); } }
 
   // 1) AI MATCH: free text -> intent + top 3–5 with reasons
   const smart = useQuery({ queryKey: ["smart", kind, text, lang], enabled: Boolean(text), retry: false, staleTime: 60_000,

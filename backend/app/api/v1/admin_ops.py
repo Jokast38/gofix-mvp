@@ -116,6 +116,10 @@ async def dashboard(_: User = Depends(require_admin("moderator", "support"))):
 
 
 # ---------- FAQ (chatbot knowledge base) ----------
+# Button under a chatbot answer: an innovation / screen, or a guided tour (each app maps the key to its own screen).
+FAQ_ACTION = r"^(innovations|match|voice|vision|passport|pro_ai|edu_ai|trust|register|tour:(welcome|search|account|dashboard|messages))$"
+
+
 class FaqIn(BaseModel):
     category: str = Field(min_length=2, max_length=40)
     question_fr: str = Field(min_length=5, max_length=200)
@@ -125,6 +129,7 @@ class FaqIn(BaseModel):
     answer_ar: str = Field(default="", max_length=2000)
     answer_en: str = Field(default="", max_length=2000)
     variants: list[str] = Field(default_factory=list, max_length=30)
+    action: Optional[str] = Field(default=None, pattern=FAQ_ACTION)
     lang: Literal["fr", "ar", "en"] = "fr"
     order: int = 0
     active: bool = True
@@ -139,6 +144,7 @@ class FaqPatch(BaseModel):
     answer_ar: Optional[str] = Field(default=None, max_length=2000)
     answer_en: Optional[str] = Field(default=None, max_length=2000)
     variants: Optional[list[str]] = Field(default=None, max_length=30)
+    action: Optional[str] = Field(default=None, pattern=FAQ_ACTION)
     lang: Optional[Literal["fr", "ar", "en"]] = None
     order: Optional[int] = None
     active: Optional[bool] = None

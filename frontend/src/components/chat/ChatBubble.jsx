@@ -1,12 +1,62 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { Bot, Loader2, MessageCircleQuestion, Send, UserRound, X } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, Bot, Compass, Loader2, MessageCircleQuestion, Send, UserRound, X } from "lucide-react";
 import { useAuth } from "@/hooks/AuthProvider";
 import { useConfig } from "@/hooks/usePublic";
 import { useI18n } from "@/i18n";
 import { errorCode, isValidDzPhone } from "@/lib/format";
 import { ui } from "@/lib/ui";
 import { chatbotService } from "@/services/marketplaceService";
+import { TOURS } from "@/components/tour/tours";
+import { useTour } from "@/components/tour/TourProvider";
+import { useInnovations } from "@/pages/Innovations";
+
+// FAQ "action" (set in the back office) -> button under the answer: a guided tour or the screen of an innovation.
+const TOUR_IDS = { welcome: (user) => (user ? "navigation" : "welcome"), search: () => "search", account: () => "account", dashboard: () => "dashboard", messages: () => "messages" };
+const BRICK_OF = { match: "ai_match", voice: "voice", vision: "vision", passport: "passport", pro_ai: "pro_ai", edu_ai: "edu_ai", trust: "trust" };
+
+function useAction() {
+  const { user } = useAuth();
+  const { start } = useTour();
+  const bricks = useInnovations();
+  return (action) => {
+    if (!action) return null;
+    if (action.startsWith("tour:")) {
+      const name = action.slice(5);
+      const tour = TOURS.find((x) => x.id === TOUR_IDS[name]?.(user));
+      if (!tour) return null;
+      if (tour.when && !tour.when({ user })) {
+        if (!user) return { label: "login", to: "/login" };
+        return name === "dashboard" ? { label: "proJoin", to: "/pro/join" } : null;
+      }
+      return { label: "tour", tour: true, run: () => start(tour.id) };
+    }
+    if (action === "register") return user ? null : { label: "register", to: "/register" };
+    if (action === "innovations") return bricks.length ? { label: "innovations", to: "/innovations" } : null;
+    const brick = bricks.find((b) => b.key === BRICK_OF[action]);
+    if (!brick) return null; // switched off in the back office
+    return { label: brick.proOnly ? "proJoin" : action, to: brick.href };
+  };
+}
+
+function ActionButton({ action, onGo }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const resolve = useAction();
+  const a = resolve(action);
+  if (!a) return null;
+  const Icon = a.tour ? Compass : ArrowRight;
+  const go = () => {
+    onGo(); // close the panel so the tour / screen is visible
+    if (a.run) a.run();
+    else navigate(a.to);
+  };
+  return (
+    <button type="button" onClick={go} className={`${ui.btnGradient} ms-1 min-h-[38px] px-3 text-xs`} data-testid="chatbot-action" data-action={action}>
+      <Icon size={14} className="rtl:rotate-180" aria-hidden="true" />{t(`chatbot.action.${a.label}`)}
+    </button>
+  );
+}
 
 function Bubble({ from, children }) {
   return (
@@ -67,7 +117,7 @@ export function ChatBubble() {
     setBusy(true);
     try {
       const r = await chatbotService.ask(q, lang);
-      setMsgs((m) => [...m, { from: "bot", text: r.answered ? r.answer : t("chatbot.noAnswer"), suggestions: r.suggestions, handoff: !r.answered, question: q }]);
+      setMsgs((m) => [...m, { from: "bot", text: r.answered ? r.answer : t("chatbot.noAnswer"), action: r.answered ? r.action : null, suggestions: r.suggestions, handoff: !r.answered, question: q }]);
     } catch {
       setMsgs((m) => [...m, { from: "bot", text: t("errors.network"), handoff: true, question: q }]);
     } finally {
@@ -78,7 +128,7 @@ export function ChatBubble() {
     setMsgs((m) => [...m, { from: "user", text: s.question }]);
     try {
       const e = await chatbotService.entry(s.id, lang);
-      setMsgs((m) => [...m, { from: "bot", text: e.answer }]);
+      setMsgs((m) => [...m, { from: "bot", text: e.answer, action: e.action }]);
     } catch { /* ignore */ }
   };
 
@@ -103,6 +153,7 @@ export function ChatBubble() {
             {msgs.map((m, i) => (
               <li key={i} className="space-y-1.5">
                 <ol><Bubble from={m.from}>{m.text}</Bubble></ol>
+                {m.action && <ActionButton action={m.action} onGo={() => setOpen(false)} />}
                 {m.suggestions?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 ps-1">
                     <span className="w-full text-[11px] text-muted-foreground">{t("chatbot.suggestions")}</span>

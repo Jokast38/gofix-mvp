@@ -1,10 +1,13 @@
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Send, UserRound } from "lucide-react-native";
+import { router } from "expo-router";
+import { ArrowRight, Compass, Send, UserRound } from "lucide-react-native";
 import { errorCode } from "@/api/client";
 import { chatbotService } from "@/api/services";
-import { useAuth } from "@/hooks/auth";
+import { isProvider, useAuth, useConfig } from "@/hooks/auth";
+import { APP_TOURS, useTour } from "@/components/tour";
+import { matchDraft } from "@/lib/matchDraft";
 import { useI18n } from "@/i18n";
 import { isValidDzPhone } from "@/lib/format";
 import { BRAND, useTheme } from "@/theme";
@@ -19,6 +22,47 @@ function Bubble({ from, children }) {
       </View>
     </View>
   );
+}
+
+// FAQ "action" (set in the back office) -> button under the answer: a guided tour or the screen of an innovation.
+const APP_TOUR_OF = { welcome: "appWelcome", search: "appSearch", account: "appAccount", dashboard: "appDashboard" };
+const SCREENS = { // action -> [feature flag, screen for this user]
+  match: ["ai_match", () => "/match"],
+  voice: ["voice", () => "/match?voice=1"],
+  vision: ["vision", () => "/vision"],
+  passport: ["passport", (pro) => (pro ? "/passport" : "/onboarding")],
+  pro_ai: ["pro_ai", (pro) => (pro ? "/pro-ai" : "/onboarding")],
+  edu_ai: ["edu_ai", () => "/edu"],
+  trust: ["trust_score", () => "/search"],
+};
+
+function ActionButton({ action }) {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const { flag } = useConfig();
+  const tour = useTour();
+  const pro = isProvider(user);
+  let a = null;
+  if (action?.startsWith("tour:")) {
+    const name = action.slice(5);
+    const found = APP_TOURS.find((x) => x.id === APP_TOUR_OF[name]);
+    if (found && (!found.when || found.when(user))) a = { label: "tour", run: () => tour.start(found.id) };
+    else if (!user && name !== "dashboard") a = { label: "login", to: "/login" };
+    else if (name === "messages") a = { label: "messages", to: "/messages" }; // no guided tour for messages in the app
+    else if (name === "dashboard") a = user ? { label: "proJoin", to: "/onboarding" } : { label: "login", to: "/login" };
+  } else if (action === "register") {
+    a = user ? null : { label: "register", to: "/register" };
+  } else if (SCREENS[action] && flag(SCREENS[action][0])) {
+    const proOnly = (action === "passport" || action === "pro_ai") && !pro;
+    a = { label: proOnly ? "proJoin" : action, to: SCREENS[action][1](pro) };
+  } // "innovations": the list lives on the website; in the app each innovation has its own answer
+  if (!a) return null;
+  const go = () => {
+    if (a.run) return a.run();
+    if (action === "voice") matchDraft.reset(); // dictation starts on the first step
+    return router.push(a.to);
+  };
+  return <Btn small variant="gradient" icon={a.run ? Compass : ArrowRight} title={t(`chatbot.action.${a.label}`)} onPress={go} style={{ alignSelf: "flex-start", marginTop: 8 }} testID="bot-action" />;
 }
 
 // Same assistant as the web bubble: FAQ only (+ optional LLM rephrasing server-side), never invents, hands off to a human.
@@ -42,12 +86,12 @@ export default function Assistant() {
     setBusy(true);
     try {
       const r = await chatbotService.ask(q, lang);
-      push({ from: "bot", text: r.answered ? r.answer : t("chatbot.noAnswer"), suggestions: r.suggestions, handoff: !r.answered, question: q });
+      push({ from: "bot", text: r.answered ? r.answer : t("chatbot.noAnswer"), action: r.answered ? r.action : null, suggestions: r.suggestions, handoff: !r.answered, question: q });
     } catch { push({ from: "bot", text: t("errors.network"), handoff: true, question: q }); } finally { setBusy(false); }
   };
   const open = async (s) => {
     push({ from: "user", text: s.question });
-    try { push({ from: "bot", text: (await chatbotService.entry(s.id, lang)).answer }); } catch { /* ignore */ }
+    try { const e = await chatbotService.entry(s.id, lang); push({ from: "bot", text: e.answer, action: e.action }); } catch { /* ignore */ }
   };
   const sendHandoff = async () => {
     const contact = h.contact.trim();
@@ -68,6 +112,7 @@ export default function Assistant() {
           {msgs.map((m, i) => (
             <View key={i}>
               <Bubble from={m.from}>{m.text}</Bubble>
+              {m.action ? <ActionButton action={m.action} /> : null}
               {m.suggestions?.length > 0 && (
                 <View style={{ marginTop: 6, gap: 6 }}>
                   <Txt variant="tiny" muted>{t("chatbot.suggestions")}</Txt>

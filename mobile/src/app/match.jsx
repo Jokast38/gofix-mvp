@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, CheckCircle2, LocateFixed, Mic, Sparkles } from "lucide-react-native";
 import { errorCode } from "@/api/client";
@@ -42,12 +42,12 @@ function Nav({ onBack, onNext, nextLabel, disabled, testID }) {
   );
 }
 
-function ServiceStep({ d, set, go, onVoice }) {
+function ServiceStep({ d, set, go, onVoice, autoVoice }) {
   const { t } = useI18n();
   const { flag } = useConfig();
   const loc = useLocalized();
   const [q, setQ] = useState("");
-  const [voice, setVoice] = useState(false);
+  const [voice, setVoice] = useState(() => Boolean(autoVoice) && flag("voice")); // /match?voice=1 (assistant): dictation opens at once
   const { data: cats = [], isLoading } = useQuery({ queryKey: ["cats-all"], queryFn: () => catalogService.categories(), staleTime: 300_000 });
   const list = cats.filter((c) => c.key !== "private_tutoring" && (!q.trim() || loc(c).toLowerCase().includes(q.trim().toLowerCase())));
   return (
@@ -259,6 +259,7 @@ function Sent({ res, reset }) {
 export default function MatchScreen() {
   const { t } = useI18n();
   const { flag } = useConfig();
+  const { voice } = useLocalSearchParams();
   const [d, setD] = useState(matchDraft.get);
   const [sent, setSent] = useState(null);
   const set = (patch) => setD((x) => matchDraft.set({ ...x, ...patch }));
@@ -273,7 +274,7 @@ export default function MatchScreen() {
           <>
             {d.step === "service" && <Txt variant="small" muted style={{ marginBottom: 12 }}>{t("aimatch.subtitle")}</Txt>}
             <Progress step={d.step === "recap" ? "results" : d.step} />
-            {d.step === "service" && <ServiceStep d={d} set={set} go={go} onVoice={setD} />}
+            {d.step === "service" && <ServiceStep d={d} set={set} go={go} onVoice={setD} autoVoice={voice === "1"} />}
             {d.step === "need" && <NeedStep d={d} set={set} go={go} />}
             {d.step === "place" && <PlaceStep d={d} set={set} go={go} />}
             {d.step === "results" && <Results d={d} set={set} go={go} />}

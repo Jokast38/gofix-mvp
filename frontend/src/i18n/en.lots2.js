@@ -48,6 +48,7 @@ const lots2 = {
   requests: { reviewHint: "Reviews are given after a completed appointment:" },
   account: { links: { jobs: "My appointments" } },
   dashboard: { tabs: { jobs: "Appts" } },
+  chatbot: { action: { messages: "Open my messages", innovations: "See the 7 innovations", match: "Start AI MATCH", voice: "Try a voice request", vision: "Analyse a photo", passport: "Open my PASSPORT", pro_ai: "Open PRO AI", edu_ai: "Take an EDU AI test", trust: "See the profiles", register: "Create my account", tour: "Start the guided tour", login: "Sign in", proJoin: "Become a professional" } },
   innovations: {
     title: "The 7 GoFix innovations", subtitle: "GoFix's smart tools, for clients and for professionals. Their results are indicative, and nothing happens without your consent.",
     open: "Open", forPros: "For professionals", proJoin: "Become a pro", seeProfiles: "See profiles",

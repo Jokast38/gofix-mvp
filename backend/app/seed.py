@@ -66,11 +66,26 @@ async def seed_plans_faq():
                                                     "perks_fr": perks, "order": i, "active": True})
     for row in S.UNLOCK_MATRIX:
         await upsert("unlock_matrix", {"audience": row["audience"], "plan_key": row["plan_key"]}, row)
+    await seed_faq()
+
+
+async def seed_faq(keep_edits: bool = False):
+    """Chatbot FAQ. keep_edits (existing demo database): only adds missing entries and fills empty Arabic answers / actions,
+    so what the back office changed is kept."""
     await db.faq_entries.delete_many({"question_fr": {"$in": S.FAQ_LEGACY_QUESTIONS}})
+    empty = {"$in": [None, ""]}
     for i, (cat, q_fr, q_ar, a_fr, variants) in enumerate(S.FAQ):
-        await upsert("faq_entries", {"question_fr": q_fr}, {"category": cat, "question_fr": q_fr, "question_ar": q_ar,
-                                                             "answer_fr": a_fr, "answer_ar": None, "variants": variants,
-                                                             "lang": "fr", "order": i, "active": True})
+        extra = S.FAQ_EXTRA.get(q_fr, {})
+        doc = {"category": cat, "question_fr": q_fr, "question_ar": q_ar, "answer_fr": a_fr, "answer_ar": extra.get("answer_ar"),
+               "variants": variants, "action": extra.get("action"), "lang": "fr", "order": i, "active": True}
+        if not keep_edits:
+            await upsert("faq_entries", {"question_fr": q_fr}, doc)
+            continue
+        await db.faq_entries.update_one({"question_fr": q_fr}, {"$setOnInsert": doc | {"created_at": now}}, upsert=True)
+        for field in ("answer_ar", "action"):
+            if doc[field]:
+                await db.faq_entries.update_one({"question_fr": q_fr, field: {"$exists": False}}, {"$set": {field: doc[field]}})
+                await db.faq_entries.update_one({"question_fr": q_fr, field: empty}, {"$set": {field: doc[field]}})
 
 
 async def seed_english():
@@ -404,7 +419,7 @@ async def seed_promos():
         await db.ad_banners.insert_one(doc)
 
 
-DEMO_VERSION = 3  # bump when new demo steps must reach existing demo databases (Render)
+DEMO_VERSION = 4  # bump when new demo steps must reach existing demo databases (Render)
 
 
 async def upgrade_demo():
@@ -414,6 +429,7 @@ async def upgrade_demo():
     await seed_history()
     await seed_trust()
     await seed_promos()
+    await seed_faq(keep_edits=True)  # v4: innovation / how-to answers of the assistant
     await seed_english()
 
 

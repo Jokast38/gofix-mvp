@@ -79,7 +79,7 @@ async def ask(body: AskIn, request: Request, user: User | None = Depends(get_opt
     answer = best.get(f"answer_{body.lang}") or best["answer_fr"]
     rephrased = await _rephrase(body.message, [e for s, e in ranked[:3] if s >= min_conf / 2], body.lang)
     return {"answered": True, "confidence": best_score, "faq_id": str(best["_id"]), "question": _q(best, body.lang),
-            "answer": rephrased or answer, "rephrased": bool(rephrased), "suggestions": suggestions, "handoff": False}
+            "answer": rephrased or answer, "rephrased": bool(rephrased), "action": best.get("action"), "suggestions": suggestions, "handoff": False}
 
 
 @router.get("/faq/{faq_id}")
@@ -90,7 +90,7 @@ async def faq_entry(faq_id: str, lang: Literal["fr", "ar", "en"] = "fr"):
         e = None
     if not e:
         raise HTTPException(404, "not_found")
-    return {"id": faq_id, "question": _q(e, lang), "answer": e.get(f"answer_{lang}") or e["answer_fr"]}
+    return {"id": faq_id, "question": _q(e, lang), "answer": e.get(f"answer_{lang}") or e["answer_fr"], "action": e.get("action")}
 
 
 @router.post("/handoff", status_code=201)

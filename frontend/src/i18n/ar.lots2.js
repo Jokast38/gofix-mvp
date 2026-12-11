@@ -45,6 +45,7 @@ const lots2 = {
   requests: { reviewHint: "تُعطى الآراء بعد موعد منجز:" },
   account: { links: { jobs: "مواعيدي" } },
   dashboard: { tabs: { jobs: "المواعيد" } },
+  chatbot: { action: { messages: "افتح رسائلي", innovations: "اكتشف الابتكارات السبعة", match: "ابدأ AI MATCH", voice: "جرّب الطلب الصوتي", vision: "حلّل صورة", passport: "افتح جوازي PASSPORT", pro_ai: "افتح PRO AI", edu_ai: "قم باختبار EDU AI", trust: "شاهد الملفات", register: "أنشئ حسابي", tour: "ابدأ الجولة الإرشادية", login: "تسجيل الدخول", proJoin: "كن مهنيًا" } },
   innovations: {
     title: "ابتكارات GoFix السبعة", subtitle: "أدوات GoFix الذكية للزبائن وللمهنيين. نتائجها إرشادية، ولا يتم أي شيء دون موافقتك.",
     open: "فتح", forPros: "خاص بالمهنيين", proJoin: "انضم كمهني", seeProfiles: "تصفح الملفات",

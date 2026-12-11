@@ -48,6 +48,7 @@ const lots2 = {
   requests: { reviewHint: "Les avis se donnent après un rendez-vous terminé :" },
   account: { links: { jobs: "Mes rendez-vous" } },
   dashboard: { tabs: { jobs: "RDV" } },
+  chatbot: { action: { messages: "Ouvrir mes messages", innovations: "Voir les 7 innovations", match: "Lancer AI MATCH", voice: "Essayer la demande vocale", vision: "Analyser une photo", passport: "Ouvrir mon PASSPORT", pro_ai: "Ouvrir PRO AI", edu_ai: "Faire un test EDU AI", trust: "Voir les profils", register: "Créer mon compte", tour: "Lancer la visite guidée", login: "Me connecter", proJoin: "Devenir professionnel" } },
   innovations: {
     title: "Les 7 innovations GoFix", subtitle: "Les outils intelligents de GoFix, pour les clients et pour les professionnels. Leurs résultats restent indicatifs, et rien ne se fait sans votre accord.",
     open: "Ouvrir", forPros: "Réservé aux professionnels", proJoin: "Devenir professionnel", seeProfiles: "Voir les profils",

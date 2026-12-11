@@ -20,7 +20,8 @@
         "NSCameraUsageDescription": "GoFix utilise l'appareil photo pour votre photo de profil et vos justificatifs.",
         "NSLocationWhenInUseUsageDescription": "GoFix utilise votre position uniquement quand vous le demandez : pour trouver les professionnels les plus proches, proposer votre wilaya ou, si vous êtes professionnel, placer votre point de départ.",
         "NSSpeechRecognitionUsageDescription": "GoFix transforme votre voix en texte pour comprendre votre demande. Vous vérifiez le texte avant toute recherche.",
-        "NSMicrophoneUsageDescription": "GoFix utilise le micro uniquement quand vous dictez une demande. Aucun enregistrement n'est conservé."
+        "NSMicrophoneUsageDescription": "GoFix utilise le micro uniquement quand vous dictez une demande. Aucun enregistrement n'est conservé.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

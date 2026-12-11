@@ -54,6 +54,7 @@ export function VoiceDialog({ onClose, onDone }) {
   const [fix, setFix] = useState({});
   const rec = useRef(null);
   const finalText = useRef("");
+  const lastHeard = useRef("");
   const started = useRef(0);
   const cats = useQuery({ queryKey: ["cats-all"], queryFn: () => marketplaceService.categories(), staleTime: 300_000 });
   const { data: wilayas = [] } = useWilayas();
@@ -73,6 +74,7 @@ export function VoiceDialog({ onClose, onDone }) {
     if (!Recognition) return setError("unsupported");
     setError(null);
     finalText.current = "";
+    lastHeard.current = "";
     setHeard("");
     setElapsed(0);
     const r = new Recognition();
@@ -86,12 +88,14 @@ export function VoiceDialog({ onClose, onDone }) {
         if (e.results[i].isFinal) finalText.current = `${finalText.current} ${e.results[i][0].transcript}`.trim();
         else interim += e.results[i][0].transcript;
       }
-      setHeard(`${finalText.current} ${interim}`.trim());
+      lastHeard.current = `${finalText.current} ${interim}`.trim();
+      setHeard(lastHeard.current);
     };
     r.onerror = (e) => e.error !== "aborted" && setError(e.error === "service-not-allowed" ? "not-allowed" : e.error);
     r.onend = () => {
-      const said = finalText.current.trim();
-      if (said) { setText(said); setHeard(said); setStage("review"); } else setStage((s) => (s === "listening" ? "ready" : s));
+      // Some recognizers stop without marking the last phrase as final: keep what was shown rather than erasing it.
+      const said = (finalText.current || lastHeard.current).trim();
+      if (said) { setText(said); setHeard(said); setStage((s) => (s === "listening" ? "review" : s)); } else setStage((s) => (s === "listening" ? "ready" : s));
     };
     rec.current = r;
     started.current = Date.now();

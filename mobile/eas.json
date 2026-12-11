@@ -13,7 +13,7 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://gofix-digital.dz" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://gofix.onrender.com" }
     },
     "production": {
       "autoIncrement": true,

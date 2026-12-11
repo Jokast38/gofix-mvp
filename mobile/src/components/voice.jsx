@@ -71,6 +71,7 @@ export function VoiceSheet({ onClose, onDone }) {
   const [fix, setFix] = useState({});
   const started = useRef(0);
   const finalText = useRef("");
+  const lastHeard = useRef(""); // last text shown, final or not: some Android recognizers never mark the last phrase as final
   const cats = useQuery({ queryKey: ["cats-all"], queryFn: () => catalogService.categories(), staleTime: 300_000 });
   const { data: wilayas = [] } = useWilayas();
 
@@ -89,18 +90,19 @@ export function VoiceSheet({ onClose, onDone }) {
       speech.addListener("result", (e) => {
         const tr = e.results?.[0]?.transcript || "";
         if (e.isFinal) finalText.current = `${finalText.current} ${tr}`.trim();
-        setHeard(e.isFinal ? finalText.current : `${finalText.current} ${tr}`.trim());
+        lastHeard.current = e.isFinal ? finalText.current : `${finalText.current} ${tr}`.trim();
+        setHeard(lastHeard.current);
       }),
       speech.addListener("error", (e) => {
         if (e.error !== "aborted") setError(e.error || "generic");
       }),
       speech.addListener("volumechange", (e) => setVolume(Math.max(0, e.value || 0))),
       speech.addListener("end", () => {
-        const said = finalText.current.trim();
+        const said = (finalText.current || lastHeard.current).trim();
         setHeard(said);
         if (said) {
           setText(said);
-          setStage("review");
+          setStage((s) => (s === "listening" ? "review" : s));
         } else {
           setStage((s) => (s === "listening" ? "ready" : s));
         }
@@ -138,6 +140,7 @@ export function VoiceSheet({ onClose, onDone }) {
     } catch { local = false; }
     setOnDevice(local);
     finalText.current = "";
+    lastHeard.current = "";
     setHeard("");
     setElapsed(0);
     started.current = Date.now();
@@ -237,6 +240,10 @@ export function VoiceSheet({ onClose, onDone }) {
             : <Txt variant="tiny" muted center>{t("voice.example")}</Txt>}
         </View>
         {heard ? <Card style={{ padding: 12 }}><Txt auto>{heard}</Txt></Card> : null}
+        {/* Safety net: whatever was heard can always be used, even if the recognizer stopped without a final result. */}
+        {!listening && heard.trim().length >= 2 ? (
+          <Btn variant="gradient" title={t("voice.continue")} onPress={() => { setText(heard.trim()); setError(null); setStage("review"); }} testID="voice-use-heard" />
+        ) : null}
         {errBox}
         {listening ? <Btn variant="outline" icon={X} title={t("voice.cancel")} onPress={() => { speech.abort(); setStage("ready"); }} testID="voice-cancel" />
           : <Btn variant="ghost" icon={Keyboard} title={t("voice.keyboard")} onPress={keyboard} testID="voice-keyboard" />}

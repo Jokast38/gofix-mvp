@@ -22,6 +22,7 @@ const Search = lazy(() => import("@/pages/Search"));
 const Academy = lazy(() => import("@/pages/Academy"));
 const Match = lazy(() => import("@/pages/Match"));
 const Innovations = lazy(() => import("@/pages/Innovations"));
+const Pros = lazy(() => import("@/pages/Pros"));
 const VisionHome = lazy(() => import("@/pages/Vision"));
 const VisionNew = lazy(() => import("@/pages/Vision").then((m) => ({ default: m.VisionNew })));
 const VisionCase = lazy(() => import("@/pages/Vision").then((m) => ({ default: m.VisionCase })));
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="/search" element={<Search />} />
             <Route path="/match" element={<Match />} />
             <Route path="/innovations" element={<Innovations />} />
+            <Route path="/pros" element={<Pros />} />
             <Route path="/vision" element={<VisionHome />} />
             <Route path="/vision/new" element={<ProtectedRoute><VisionNew /></ProtectedRoute>} />
             <Route path="/vision/:id" element={<ProtectedRoute><VisionCase /></ProtectedRoute>} />

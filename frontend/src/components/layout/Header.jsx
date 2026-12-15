@@ -22,7 +22,7 @@ export function useNavItems() {
     { to: "/academy", key: "academy", icon: GraduationCap },
     ...(flag("remote_courses") ? [{ to: "/academy?format=online", key: "remote", icon: MonitorPlay }] : []),
     { to: "/pricing", key: "pricing", icon: BadgePercent },
-    { to: "/pro/join", key: "becomePro", icon: Rocket },
+    { to: "/pros", key: "becomePro", icon: Rocket },
     { to: "/faq", key: "faq", icon: CircleHelp },
   ];
 }
@@ -165,7 +165,7 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">
           {!isProvider && (
-            <Link to="/pro/join" className="hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full gf-gradient-border px-4 py-2 text-sm font-bold hover:brightness-110"
+            <Link to="/pros" className="hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full gf-gradient-border px-4 py-2 text-sm font-bold hover:brightness-110"
               data-testid="header-become-pro"><Rocket size={16} className="text-brand-pink" aria-hidden="true" />{t("nav.becomePro")}</Link>
           )}
           <PrefsSwitch />

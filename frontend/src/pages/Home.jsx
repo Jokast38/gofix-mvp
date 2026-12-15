@@ -72,7 +72,7 @@ function Landing() {
         <div className="mt-8 gf-fade-up"><HeroSearch /></div>
         <div className="mt-6 flex flex-wrap justify-center gap-3 gf-fade-up">
           <Link to="/register" className={ui.btnGradient} data-testid="home-cta-start">{t("home.ctaStart")}</Link>
-          <Link to="/pro/join" className={ui.btnOutline} data-testid="home-cta-pro">{t("nav.becomePro")}</Link>
+          <Link to="/pros" className={ui.btnOutline} data-testid="home-cta-pro">{t("nav.becomePro")}</Link>
         </div>
         <TrustRow />
       </section>

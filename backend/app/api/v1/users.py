@@ -14,7 +14,7 @@ from app.core.security import verify_password
 from app.models.user import User
 from app.services.audit import audit
 from app.data.messages import message
-from app.services.push import TOKEN_RE, push_to_user
+from app.services.push import TOKEN_RE, diagnose as push_diagnose
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -114,7 +114,7 @@ async def test_push(user: User = Depends(get_current_user)):
     """Sends a test push to the user's own devices (push only, nothing stored). devices=0: none registered or push disabled."""
     await hit(f"push-test:{user.id}", 5, 3600)
     title, body = message("push_test", user.preferred_language)
-    return {"devices": await push_to_user(ObjectId(user.id), title, body, "/notifications")}
+    return await push_diagnose(ObjectId(user.id), title, body, "/notifications")
 
 
 @router.post("/me/roles")

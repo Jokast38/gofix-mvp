@@ -152,7 +152,7 @@ function Composer({ onSend }) {
     ref.current?.focus();
   };
   return (
-    <form onSubmit={submit} className="flex items-end gap-2 border-t border-border bg-card px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+    <form onSubmit={submit} className="flex shrink-0 items-end gap-2 border-t border-border bg-card px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
       <label htmlFor="msg-input" className="sr-only">{t("messages.placeholder")}</label>
       <textarea id="msg-input" ref={ref} rows={1} dir="auto" maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={t("messages.placeholder")}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer: fine)").matches) submit(e); }}
@@ -215,8 +215,8 @@ function Thread({ id }) {
 
   return (
     // Mobile: full-screen layer above the site header and the bottom nav. Desktop: right pane.
-    <section className="fixed inset-0 z-50 flex flex-col bg-background md:static md:z-auto md:h-full md:bg-transparent" data-testid="thread" aria-label={data?.other?.name}>
-      <header className="flex items-center gap-2 border-b border-border bg-card px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 md:pt-2">
+    <section className="fixed inset-0 z-50 flex flex-col bg-background md:static md:z-auto md:h-full md:min-h-0 md:bg-transparent" data-testid="thread" aria-label={data?.other?.name}>
+      <header className="flex shrink-0 items-center gap-2 border-b border-border bg-card px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 md:pt-2">
         <button type="button" onClick={() => navigate("/messages")} className={`${ui.btnGhost} md:hidden`} aria-label={t("common.back")} data-testid="thread-back">
           <ArrowLeft size={22} className="rtl:rotate-180" />
         </button>
@@ -250,11 +250,11 @@ function Thread({ id }) {
       </header>
 
       {jobs.data?.items?.length > 0 && (
-        <div className="border-b border-border bg-card/60 px-3 py-2 max-h-[38vh] overflow-y-auto space-y-2" data-testid="thread-jobs">
+        <div className="shrink-0 border-b border-border bg-card/60 px-3 py-2 max-h-[38vh] overflow-y-auto space-y-2" data-testid="thread-jobs">
           {jobs.data.items.map((j) => <JobCard key={j.id} job={j} compact />)}
         </div>
       )}
-      <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-5" aria-live="polite">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-5" aria-live="polite">
         {isLoading ? <div className="space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className={`h-12 w-2/3 rounded-2xl ${i % 2 ? "ms-auto" : ""}`} />)}</div>
           : error || !data ? <p className="py-10 text-center text-muted-foreground">{t("notFound.title")}</p> : (
             <ol className="mx-auto max-w-3xl">
@@ -283,7 +283,7 @@ export default function Messages() {
   return (
     <div className="mx-auto w-full max-w-6xl md:px-6 md:py-8" data-testid="messages-page">
       <h1 className="px-4 pt-5 pb-3 text-2xl font-extrabold md:hidden">{t("messages.title")}</h1>
-      <div className="md:grid md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] md:h-[calc(100dvh-10rem)] md:min-h-[480px] md:gf-card md:overflow-hidden">
+      <div className="md:grid md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:h-[calc(100dvh-10rem)] md:min-h-[480px] md:gf-card md:overflow-hidden">
         <aside className="min-w-0 md:border-e md:border-border md:overflow-y-auto">
           <h1 className="hidden md:block px-4 pt-4 text-xl font-extrabold">{t("messages.title")}</h1>
           <ConversationList activeId={id} />

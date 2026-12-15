@@ -14,7 +14,7 @@ import { BRAND, useTheme } from "@/theme";
 import { LanguageFlags } from "@/ui/Flags";
 import { AccountEditor } from "@/components/AccountEditor";
 import { APP_TOURS, TourTarget, useScreenTour, useTour } from "@/components/tour";
-import { enablePush, openSystemSettings, pushStatus, pushSupported, syncPushToken } from "@/lib/push";
+import { enablePush, openSystemSettings, pushStatus, pushSupported } from "@/lib/push";
 import { SocialLinks } from "@/components/promo";
 import { Avatar, Btn, Card, Chip, confirm, Empty, Field, Input, Row, Screen, Section, Sheet, Txt, useToast } from "@/ui";
 
@@ -41,10 +41,17 @@ function PushRow() {
   };
   const test = async () => {
     try {
-      await syncPushToken(); // registers this phone again if needed (new account, reinstall)
-      const { devices } = await userService.testPush();
-      toast(devices ? t("notifPush.testSent") : t("notifPush.testNone"), devices ? "ok" : "error");
-    } catch (err) { toast(te(errorCode(err)), "error"); }
+      // Registers this phone again (new account, reinstall) and shows why it failed, if it did.
+      const reg = await enablePush();
+      if (reg.error) return toast(t("notifPush.regFailed", { error: reg.error }), "error");
+      const res = await userService.testPush();
+      if (!res.devices) return toast(t("notifPush.testNone"), "error");
+      const errors = (res.results || []).map((r) => r.error).filter(Boolean);
+      if (!errors.length) return toast(res.results?.some((r) => r.status === "delivered") ? t("notifPush.testDelivered") : t("notifPush.testSent"));
+      if (errors.some((e) => e === "InvalidCredentials" || e === "MismatchSenderId")) return toast(t("notifPush.keyProblem"), "error");
+      if (errors.every((e) => e === "DeviceNotRegistered")) return toast(t("notifPush.stale"), "error");
+      return toast(t("notifPush.testError", { error: errors.join(", ") }), "error");
+    } catch (err) { return toast(te(errorCode(err)), "error"); }
   };
   return (
     <Card style={{ marginBottom: 12 }} testID="push-row">

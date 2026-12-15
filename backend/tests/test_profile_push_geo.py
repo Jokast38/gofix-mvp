@@ -75,19 +75,24 @@ def test_push_tokens_and_delivery(mdb, monkeypatch):
 def test_push_test_button_reaches_only_own_devices(mdb, monkeypatch):
     sent = []
 
-    async def fake_send(messages):
-        sent.extend(messages)
+    async def fake_expo(url, payload):
+        if url == push.EXPO_URL:
+            sent.extend(payload)
+            return {"data": [{"status": "ok", "id": f"r{i}"} for i, _ in enumerate(payload)]}
+        return {"data": {"r0": {"status": "error", "message": "bad key", "details": {"error": "InvalidCredentials"}}}}
 
-    monkeypatch.setattr(push, "_send", fake_send)
+    monkeypatch.setattr(push, "_expo", fake_expo)
+    monkeypatch.setattr(push, "RECEIPT_DELAY", 0)
     c, u = register()
-    assert c.post("/users/me/push-tokens/test").json() == {"devices": 0}  # no device registered yet
+    assert c.post("/users/me/push-tokens/test").json() == {"devices": 0, "reason": "no_device", "results": []}  # no device yet
     c.patch("/users/me", json={"preferred_language": "ar"})
     c.post("/users/me/push-tokens", json={"token": TOKEN, "platform": "ios"})
     other, _ = register()
     other_token = "ExponentPushToken[otherdeviceotherdevice]"
     other.post("/users/me/push-tokens", json={"token": other_token, "platform": "android"})
-    assert c.post("/users/me/push-tokens/test").json() == {"devices": 1}
-    run(asyncio.sleep(0.05))
+    # the delivery report of Expo is returned: here FCM refused (key missing on EAS)
+    assert c.post("/users/me/push-tokens/test").json() == {"devices": 1, "reason": None,
+                                                           "results": [{"platform": "ios", "status": "error", "error": "InvalidCredentials"}]}
     assert [m["to"] for m in sent] == [TOKEN] and sent[0]["title"] == "الإشعارات مفعّلة" and sent[0]["data"] == {"link": "/notifications"}
     assert not run(mdb.notifications.find_one({"user_id": ObjectId(u["id"]), "type": "push_test"}))  # push only, nothing stored
     for _ in range(4):

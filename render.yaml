@@ -25,11 +25,12 @@ services:
         value: admin@gofix.dz
       - key: ADMIN_PASSWORD
         sync: false
-      # Public URL (payment return pages, links in e-mails). Adjust if Render gives another name (Dashboard → URL).
+      # Public URL (payment return pages, links in e-mails): the custom domain set in Render (Settings → Custom Domains).
       - key: FRONTEND_URL
-        value: https://gofix.onrender.com
+        value: https://gofix-digital.com
+      # Sites allowed to call the API from a browser (the app on phones is not concerned).
       - key: CORS_ORIGINS
-        value: https://gofix.onrender.com
+        value: https://gofix-digital.com,https://www.gofix-digital.com,https://gofix.onrender.com
       - key: STORAGE_LOCAL_ROOT
         value: /data/storage
       - key: PAYMENT_PROVIDER

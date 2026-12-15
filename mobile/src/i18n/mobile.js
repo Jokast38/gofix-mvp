@@ -22,7 +22,7 @@ export const mobileFr = {
     status: { granted: "Activées", denied: "Bloquées", undetermined: "Non activées", unsupported: "Indisponibles sur cet appareil" },
     tokenLater: "Autorisation enregistrée. La réception sera active dans l'application installée depuis le store.",
     test: "Tester", testSent: "Notification de test envoyée : elle arrive dans quelques secondes.",
-    testNone: "Ce téléphone n'est pas encore inscrit pour recevoir les notifications (version de l'application sans notifications ou serveur non configuré).", regFailed: "Ce téléphone n'a pas pu s'inscrire aux notifications : {error}", testDelivered: "Notification de test remise au téléphone : elle s'affiche dans quelques secondes.", keyProblem: "Le service de notifications refuse l'envoi : la clé Firebase (FCM V1) est absente sur EAS ou ne correspond pas au projet de l'application.", stale: "Ce téléphone n'est plus inscrit : fermez et rouvrez l'application, puis réessayez.", testError: "Échec de l'envoi : {error}",
+    testNone: "Ce téléphone n'est pas encore inscrit pour recevoir les notifications (version de l'application sans notifications ou serveur non configuré).", googleUnreachable: "Le téléphone n'arrive pas à joindre le service de notifications de Google. Essayez en données mobiles (sans Wi-Fi), désactivez VPN, bloqueur de publicités ou DNS privé, et vérifiez que les services Google Play sont à jour et autorisés en arrière-plan.", regFailed: "Ce téléphone n'a pas pu s'inscrire aux notifications : {error}", testDelivered: "Notification de test remise au téléphone : elle s'affiche dans quelques secondes.", keyProblem: "Le service de notifications refuse l'envoi : la clé Firebase (FCM V1) est absente sur EAS ou ne correspond pas au projet de l'application.", stale: "Ce téléphone n'est plus inscrit : fermez et rouvrez l'application, puis réessayez.", testError: "Échec de l'envoi : {error}",
   },
 };
 
@@ -49,7 +49,7 @@ export const mobileEn = {
     status: { granted: "On", denied: "Blocked", undetermined: "Off", unsupported: "Unavailable on this device" },
     tokenLater: "Permission saved. Delivery will work in the app installed from the store.",
     test: "Test", testSent: "Test notification sent: it arrives in a few seconds.",
-    testNone: "This phone is not registered for notifications yet (app version without notifications, or server not configured).", regFailed: "This phone could not register for notifications: {error}", testDelivered: "Test notification delivered to the phone: it shows in a few seconds.", keyProblem: "The notification service refuses to send: the Firebase key (FCM V1) is missing on EAS or does not match the app's project.", stale: "This phone is no longer registered: close and reopen the app, then try again.", testError: "Sending failed: {error}",
+    testNone: "This phone is not registered for notifications yet (app version without notifications, or server not configured).", googleUnreachable: "The phone cannot reach Google's notification service. Try on mobile data (without Wi-Fi), turn off any VPN, ad blocker or private DNS, and check that Google Play services are up to date and allowed in the background.", regFailed: "This phone could not register for notifications: {error}", testDelivered: "Test notification delivered to the phone: it shows in a few seconds.", keyProblem: "The notification service refuses to send: the Firebase key (FCM V1) is missing on EAS or does not match the app's project.", stale: "This phone is no longer registered: close and reopen the app, then try again.", testError: "Sending failed: {error}",
   },
 };
 
@@ -76,6 +76,6 @@ export const mobileAr = {
     status: { granted: "مفعّلة", denied: "محظورة", undetermined: "غير مفعّلة", unsupported: "غير متاحة على هذا الجهاز" },
     tokenLater: "تم حفظ الإذن. سيعمل الاستقبال في التطبيق المثبّت من المتجر.",
     test: "تجربة", testSent: "أُرسل إشعار تجريبي: سيصل خلال ثوانٍ.",
-    testNone: "هذا الهاتف غير مسجّل بعد لاستقبال الإشعارات (نسخة من التطبيق دون إشعارات أو خادم غير مهيّأ).", regFailed: "تعذّر تسجيل هذا الهاتف لاستقبال الإشعارات: {error}", testDelivered: "وصل الإشعار التجريبي إلى الهاتف: سيظهر خلال ثوانٍ.", keyProblem: "خدمة الإشعارات ترفض الإرسال: مفتاح Firebase (FCM V1) غير موجود على EAS أو لا يطابق مشروع التطبيق.", stale: "هذا الهاتف لم يعد مسجّلًا: أغلق التطبيق وأعد فتحه ثم حاول مجددًا.", testError: "فشل الإرسال: {error}",
+    testNone: "هذا الهاتف غير مسجّل بعد لاستقبال الإشعارات (نسخة من التطبيق دون إشعارات أو خادم غير مهيّأ).", googleUnreachable: "لا يستطيع الهاتف الوصول إلى خدمة إشعارات Google. جرّب بيانات الهاتف (دون Wi-Fi)، وأوقف أي VPN أو مانع إعلانات أو DNS خاص، وتأكد أن خدمات Google Play محدّثة ومسموح لها بالعمل في الخلفية.", regFailed: "تعذّر تسجيل هذا الهاتف لاستقبال الإشعارات: {error}", testDelivered: "وصل الإشعار التجريبي إلى الهاتف: سيظهر خلال ثوانٍ.", keyProblem: "خدمة الإشعارات ترفض الإرسال: مفتاح Firebase (FCM V1) غير موجود على EAS أو لا يطابق مشروع التطبيق.", stale: "هذا الهاتف لم يعد مسجّلًا: أغلق التطبيق وأعد فتحه ثم حاول مجددًا.", testError: "فشل الإرسال: {error}",
   },
 };

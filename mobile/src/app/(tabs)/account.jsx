@@ -43,7 +43,7 @@ function PushRow() {
     try {
       // Registers this phone again (new account, reinstall) and shows why it failed, if it did.
       const reg = await enablePush();
-      if (reg.error) return toast(t("notifPush.regFailed", { error: reg.error }), "error");
+      if (reg.error) return toast(reg.error.includes("SERVICE_NOT_AVAILABLE") ? t("notifPush.googleUnreachable") : t("notifPush.regFailed", { error: reg.error }), "error");
       const res = await userService.testPush();
       if (!res.devices) return toast(t("notifPush.testNone"), "error");
       const errors = (res.results || []).map((r) => r.error).filter(Boolean);

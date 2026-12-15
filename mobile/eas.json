@@ -18,14 +18,14 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://gofix.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://gofix-digital.com"
       },
       "environment": "preview"
     },
     "testflight": {
       "extends": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://gofix.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://gofix-digital.com"
       }
     },
     "production": {

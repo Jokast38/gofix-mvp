@@ -46,7 +46,18 @@ async function ensureChannel() {
 async function registerToken() {
   await ensureChannel();
   const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-  const { data: token } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+  // SERVICE_NOT_AVAILABLE: Google's push service could not be reached (network, VPN / private DNS, Play services):
+  // often temporary, so it is retried a few times before giving up.
+  let token;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      ({ data: token } = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined));
+      break;
+    } catch (err) {
+      if (attempt >= 2 || !String(err?.message || err).includes("SERVICE_NOT_AVAILABLE")) throw err;
+      await new Promise((ok) => setTimeout(ok, 2000 * (attempt + 1)));
+    }
+  }
   await userService.addPushToken(token, Platform.OS);
   await secure.set(TOKEN_KEY, token);
   return token;

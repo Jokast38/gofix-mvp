@@ -90,6 +90,60 @@
         outline: 2px solid hsl(var(--ring));
         outline-offset: 2px;
     }
+
+    /* Scrollbars: thin brand pill on a transparent track, brighter on hover (page, panels, chat, side menu, tables). */
+    :root {
+        --gf-scroll-thumb: linear-gradient(180deg, rgb(0 209 255 / 0.55), rgb(138 43 255 / 0.55));
+        --gf-scroll-thumb-x: linear-gradient(90deg, rgb(0 209 255 / 0.55), rgb(138 43 255 / 0.55));
+        --gf-scroll-thumb-hover: linear-gradient(180deg, var(--brand-electric), var(--brand-pink));
+        --gf-scroll-thumb-hover-x: linear-gradient(90deg, var(--brand-electric), var(--brand-pink));
+        --gf-scroll-ff: rgb(0 209 255 / 0.5);
+    }
+    .light {
+        --gf-scroll-thumb: linear-gradient(180deg, rgb(24 168 224 / 0.7), rgb(138 43 255 / 0.65));
+        --gf-scroll-thumb-x: linear-gradient(90deg, rgb(24 168 224 / 0.7), rgb(138 43 255 / 0.65));
+        --gf-scroll-ff: rgb(24 168 224 / 0.7);
+    }
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: var(--gf-scroll-thumb);
+        border: 2px solid transparent;  /* air around the pill */
+        border-radius: 999px;
+        background-clip: padding-box;
+        min-height: 40px;
+    }
+    ::-webkit-scrollbar-thumb:horizontal {
+        background: var(--gf-scroll-thumb-x);
+        background-clip: padding-box;
+        min-width: 40px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--gf-scroll-thumb-hover);
+        background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:horizontal:hover {
+        background: var(--gf-scroll-thumb-hover-x);
+        background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-button {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+    /* Firefox only (standard properties would switch Chrome back to its plain scrollbar). */
+    @supports (-moz-appearance: none) {
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--gf-scroll-ff) transparent;
+        }
+    }
 }
 
 @layer components {

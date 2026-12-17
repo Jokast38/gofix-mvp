@@ -29,6 +29,12 @@ async def ensure_defaults():
     for s in DEFAULT_SETTINGS:
         await db.settings.update_one({"key": s["key"]}, {"$setOnInsert": s}, upsert=True)
     await db.settings.delete_many({"key": {"$in": OBSOLETE_SETTINGS}})
+    # Company identity known since (RC, NIF, tax certificate): fill it where the back office still has it empty
+    # or the old placeholder name; never overwrites an edit.
+    for key, stale in (("company_rc", []), ("company_address", []), ("company_nif", []),
+                       ("company_name", ["GoFix DIGITAL S.A.R.L"])):
+        value = next(s["value"] for s in DEFAULT_SETTINGS if s["key"] == key)
+        await db.settings.update_one({"key": key, "value": {"$in": ["", None, *stale]}}, {"$set": {"value": value}})
     # Placeholder flags (off, "non construit") until the feature was built: switch each one on once.
     for key in ("edu_ai", "passport", "pro_ai", "voice", "vision"):
         flag = next(f for f in DEFAULT_FLAGS if f["key"] == key)

@@ -27,7 +27,7 @@ def test_company_fields_are_public_and_super_admin_only(mdb):
     cfg = Api().get("/config").json()["settings"]
     for k in ("company_name", "company_rc", "company_nif", "company_address", "contact_email", "abuse_email", "legal_version", "legal_reviewed"):
         assert k in cfg, k
-    assert cfg["company_name"] == "GoFix DIGITAL S.A.R.L" and cfg["legal_reviewed"] is False
+    assert cfg["company_name"] == "EURL GOFIX DIGITAL" and cfg["legal_reviewed"] is False
     assert login("moderateur@gofix.dz").put("/admin/settings/company_rc", json={"value": "16/00-1234567B26"}).status_code == 403
     sup = _super()
     assert sup.put("/admin/settings/contact_email", json={"value": "pas-un-email"}).json()["detail"] == "email_invalid"
@@ -41,7 +41,7 @@ def test_company_fields_are_public_and_super_admin_only(mdb):
 def test_invoice_shows_the_seller_identity():
     inv = {"number": "GF-F-0001", "paid_at": datetime.now(timezone.utc), "order_number": "GF-1", "plan_name": "Pro", "amount_da": 1500,
            "customer": {"name": "Client Test"}, "provider": "satim"}
-    company = {"company_name": "GoFix DIGITAL S.A.R.L", "company_rc": "16/00-1234567B26", "company_nif": "000216123456789",
+    company = {"company_name": "EURL GOFIX DIGITAL", "company_rc": "16/00-1234567B26", "company_nif": "000216123456789",
                "company_tax_article": "16012345678", "company_address": "Alger", "contact_email": "contact@gofix-digital.dz"}
     text = _pdf_text(invoice_pdf(inv, company))
     for needle in ("16/00-1234567B26", "000216123456789", "16012345678", "contact@gofix-digital.dz"):
